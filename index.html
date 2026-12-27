@@ -182,6 +182,14 @@
         <button class="chip" id="lstop">Cancel</button>
       </div>
       <div class="toast" id="toast"></div>
+      <div class="listen" id="pinScreen" style="z-index:12;background:var(--bg);color:var(--fg)">
+        <h2 id="pinTitle">Enter 4-Digit PIN</h2>
+        <p class="sub" id="pinSub">Unlock your Voice Expense app</p>
+        <input id="pinInp" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="width:140px;text-align:center;font-size:28px;letter-spacing:8px;padding:10px;border-radius:16px;border:2px solid var(--bd);background:var(--card);color:var(--fg);outline:none">
+        <div class="chips">
+          <button class="chip pri" id="pinUnlock">Unlock</button>
+        </div>
+      </div>
     </div>
     <aside class="side">
       <h2 id="sideTitle">Try it</h2>
@@ -199,7 +207,8 @@
       openId: null, tab: 0, nid: 1, expanded: {},
       lang: 'en-IN', privacy: false, speakOn: false,
       sheetRange: 'month',
-      insightRange: 'week'
+      insightRange: 'week',
+      pin: '', unlocked: true
     };
     let cmap = {}, feed = [], done = {}, lastTotal = 0, toastT = null, lastDeleted = null, rec = null;
 
@@ -486,9 +495,66 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           flows: state.flows, txns: state.txns, bills: state.bills, nid: state.nid,
-          cmap, feed: feed.slice(-30), lang: state.lang, privacy: state.privacy, speakOn: state.speakOn
+          cmap, feed: feed.slice(-30), lang: state.lang, privacy: state.privacy, speakOn: state.speakOn,
+          pin: state.pin
         }));
       } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (Array.isArray(s.flows)) state.flows = s.flows;
+        if (Array.isArray(s.txns)) state.txns = s.txns;
+        if (Array.isArray(s.bills)) state.bills = s.bills;
+        if (typeof s.nid === 'number') state.nid = s.nid;
+        if (s.cmap) cmap = s.cmap;
+        if (Array.isArray(s.feed)) feed = s.feed;
+        if (typeof s.lang === 'string') state.lang = s.lang;
+        state.privacy = !!s.privacy;
+        state.speakOn = !!s.speakOn;
+        if (typeof s.pin === 'string' && s.pin.length === 4) {
+          state.pin = s.pin;
+          state.unlocked = false;
+        }
+      } catch (e) {}
+    }
+
+    function promptPinSetup() {
+      const hasPin = !!state.pin;
+      $('modal').innerHTML = `<h3>${hasPin ? 'Manage App Lock PIN' : 'Set 4-Digit App Lock'}</h3>
+        <p>${hasPin ? 'Enter a new 4-digit PIN to change it, or tap Remove PIN to turn it off.' : 'Protect your expenses on this phone with a 4-digit PIN.'}</p>
+        <input id="setPinInp" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" style="text-align:center;font-size:20px;letter-spacing:6px">
+        <div class="actions">
+          <button class="chip pri" id="setPinSave">${hasPin ? 'Update PIN' : 'Enable PIN'}</button>
+          ${hasPin ? '<button class="chip" id="setPinRemove" style="color:var(--out)">Remove PIN</button>' : ''}
+          <button class="chip" id="setPinCancel">${tr('cancel')}</button>
+        </div>`;
+      $('modalbg').classList.add('on');
+      $('setPinInp').focus();
+      $('setPinSave').onclick = () => {
+        const val = $('setPinInp').value.trim();
+        if (!/^\d{4}$/.test(val)) { toast('Enter exactly 4 digits'); return; }
+        state.pin = val;
+        state.unlocked = true;
+        $('modalbg').classList.remove('on');
+        buzz();
+        render();
+        toast('PIN Lock Enabled');
+      };
+      if (hasPin && $('setPinRemove')) {
+        $('setPinRemove').onclick = () => {
+          state.pin = '';
+          state.unlocked = true;
+          $('modalbg').classList.remove('on');
+          buzz();
+          render();
+          toast('PIN Lock Removed');
+        };
+      }
+      $('setPinCancel').onclick = () => $('modalbg').classList.remove('on');
     }
 
     function loadState() {
@@ -1052,6 +1118,7 @@
         <div class="top">
           <span class="lbl">${tr('totalBalance')}</span>
           <div style="display:flex;gap:6px">
+            <button class="icon-btn${state.pin ? ' on' : ''}" data-a="pinSetup" aria-label="App Lock PIN" title="App Lock PIN">🔒</button>
             <button class="icon-btn${state.speakOn ? ' on' : ''}" data-a="toggleSpeak" aria-label="Voice feedback">${spkSvg(state.speakOn)}</button>
             <button class="icon-btn" data-a="togglePrivacy" aria-label="Hide balance">${eyeSvg(state.privacy)}</button>
           </div>
@@ -1125,7 +1192,7 @@
       $('sideDesc').textContent = tr('tryDesc');
       $('reset').textContent = tr('resetDemo');
       const sg = state.flows.length ? tr('suggFilled') : tr('suggEmpty');
-      $('sugg').innerHTML = sg.map(s => `<button class="chip" data-cmd="${esc(s[1])}">${esc(s[0])}</button>`).join('');
+      $('pinScreen').classList.toggle('on', !!(state.pin && !state.unlocked));
       renderSheet();
       renderSteps();
       lastTotal = total;
@@ -1209,6 +1276,7 @@
         case 'exportCsv': exportCSV(); return;
         case 'sampleData': loadSampleData(); return;
         case 'del': deleteTx(id); return;
+        case 'pinSetup': promptPinSetup(); return;
         case 'togglePrivacy': state.privacy = !state.privacy; break;
         case 'toggleSpeak':
           state.speakOn = !state.speakOn;
@@ -1307,19 +1375,19 @@
     }
     $('mic').onclick = listen;
     $('lstop').onclick = stopListen;
-
-    $('steps').addEventListener('click', e => {
-      const b = e.target.closest('[data-step]');
-      if (!b) return;
-      const i = +b.dataset.step;
-      done[i] = true;
-      state.tab = 0;
-      state.openId = null;
-      run(demoSteps[i][0]);
-      const sc = $('screen');
-      if (sc) sc.scrollTop = sc.scrollHeight;
-    });
-
+    $('pinUnlock').onclick = () => {
+      const val = $('pinInp').value.trim();
+      if (val === state.pin) {
+        state.unlocked = true;
+        $('pinInp').value = '';
+        buzz();
+        render();
+      } else {
+        $('pinInp').value = '';
+        toast('Wrong PIN');
+      }
+    };
+    $('pinInp').addEventListener('keydown', e => { if (e.key === 'Enter') $('pinUnlock').click(); });
     $('reset').onclick = () => {
       Object.assign(state, { flows: [], txns: [], bills: [], pending: null, message: null, spoken: null, openId: null, tab: 0, nid: 1, expanded: {} });
       cmap = {}; feed = []; done = {};
