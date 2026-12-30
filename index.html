@@ -641,22 +641,67 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
+        const parseCsvLine = (line) => {
+          const out = [];
+          let cur = '', inQ = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+              else inQ = !inQ;
+            } else if (ch === ',' && !inQ) {
+              out.push(cur.trim()); cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+          out.push(cur.trim());
+          return out;
+        };
+
+        const lines = String(reader.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return toast('CSV file is empty');
+
+        const header = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+        const idx = (names) => header.findIndex(h => names.some(n => h.includes(n)));
+
+        const iFlow = idx(['flow', 'category', 'account', 'wallet']);
+        const iType = idx(['type', 'kind', 'mode']);
+        const iAmt = idx(['amount', 'amt', 'value', 'price']);
+        const iNote = idx(['note', 'desc', 'detail', 'reason', 'remark']);
+        const iDate = idx(['date', 'time', 'created']);
+
         let added = 0;
         lines.slice(1).forEach(line => {
-          const parts = line.split(',').map(s => s.replace(/^"|"$/g, '').trim());
-          if (parts.length < 3) return;
-          const [fName, type, amtStr, note, dateStr] = parts;
-          const amount = parseFloat(amtStr);
-          if (!amount) return;
+          const cols = parseCsvLine(line);
+          if (cols.length < 2) return;
+
+          const fName = (iFlow >= 0 ? cols[iFlow] : cols[0]) || 'Imported';
+          const typeStr = (iType >= 0 ? cols[iType] : cols[1]) || '';
+          const rawAmt = (iAmt >= 0 ? cols[iAmt] : cols[2]) || '';
+          const note = (iNote >= 0 ? cols[iNote] : cols[3]) || '';
+          const dateStr = (iDate >= 0 ? cols[iDate] : cols[4]) || '';
+
+          const cleanedAmt = String(rawAmt).replace(/[₹$,\s+]/g, '');
+          const amount = Math.abs(parseFloat(cleanedAmt));
+          if (!amount || isNaN(amount)) return;
+
           let flow = state.flows.find(x => x.name.toLowerCase() === fName.toLowerCase());
           if (!flow) {
-            flow = { id: uid('f'), name: fName || 'Imported', color: state.flows.length % COLORS.length };
+            flow = { id: uid('f'), name: fName, color: state.flows.length % COLORS.length };
             state.flows.push(flow);
           }
+
+          const isIncome = /credit|income|in|salary|deposit|\+/i.test(typeStr) ||
+            (!/debit|expense|out|spend/i.test(typeStr) && String(rawAmt).trim().startsWith('+'));
+
           state.txns.unshift({
-            id: uid('t'), flowId: flow.id, income: /credit|income/i.test(type),
-            amount, note: note || '', time: Date.parse(dateStr) || Date.now()
+            id: uid('t'),
+            flowId: flow.id,
+            income: isIncome,
+            amount,
+            note,
+            time: Date.parse(dateStr) || Date.now()
           });
           added++;
         });
