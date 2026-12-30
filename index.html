@@ -1,1402 +1,926 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Voice Expense</title>
-  <meta name="theme-color" content="#6d28d9">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money Flow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #f4f1ff;
-      --card: #fff;
-      --fg: #1e1b4b;
-      --sec: #6b7280;
-      --bd: #e7e3fb;
-      --g1: #6d28d9;
-      --g2: #ec4899;
-      --in: #059669;
-      --out: #e11d48;
-      --chip: #ede9fe;
-      --chipfg: #5b21b6;
-      --shadow: 0 6px 20px rgba(76,29,149,.12);
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f4f1fb; color: #1e1b2e; min-height: 100vh; }
+    .app-shell { max-width: 440px; margin: 0 auto; min-height: 100vh; background: #f7f4fc; padding-bottom: 92px; position: relative; }
+    .hero {
+      background: linear-gradient(135deg, #6d28d9 0%, #9333ea 55%, #ec4899 100%);
+      color: #fff; border-radius: 24px; padding: 18px 18px 20px; box-shadow: 0 12px 28px rgba(109,40,217,.28);
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #120f24;
-        --card: #1d1a35;
-        --fg: #f1efff;
-        --sec: #a09cc4;
-        --bd: #2d2950;
-        --chip: #2b2552;
-        --chipfg: #c4b5fd;
-        --in: #34d399;
-        --out: #fb7185;
-        --shadow: 0 6px 20px rgba(0,0,0,.35);
-      }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 999px; border: none; background: rgba(255,255,255,.18);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px;
+      transition: transform .12s, background .15s;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; padding: 16px 12px; }
-    button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
-    .wrap { max-width: 900px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start; }
-    .phone { position: relative; width: 100%; max-width: 390px; height: 780px; background: var(--bg); border: 3px solid var(--bd); border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
-    .screen { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: none; }
-    .screen > * { flex-shrink: 0; }
-    .screen::-webkit-scrollbar { display: none; }
-    h2 { font-size: 16px; font-weight: 600; margin: 0; }
-    .sub { color: var(--sec); font-size: 13px; margin: 0; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .logo { font-weight: 700; font-size: 17px; background: linear-gradient(90deg, var(--g1), var(--g2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .hero { border-radius: 24px; padding: 18px 20px; color: #fff; background: linear-gradient(135deg, #6d28d9, #db2777 70%, #f97316); box-shadow: var(--shadow); position: relative; overflow: hidden; }
-    .hero:after { content: ""; position: absolute; right: -30px; top: -30px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.14); pointer-events: none; }
-    .hero .top { position: relative; z-index: 1; }
-    .hero .lbl { font-size: 13px; opacity: .9; }
-    .hero .big { font-size: 36px; font-weight: 700; margin: 4px 0 8px; letter-spacing: -.5px; position: relative; z-index: 1; }
-    .icon-btn { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.22); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-    .icon-btn.on { background: rgba(255,255,255,.9); color: #6d28d9; }
+    .icon-btn:hover { background: rgba(255,255,255,.28); }
+    .icon-btn.on { background: #fff; color: #6d28d9; }
+    .card { background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 4px 18px rgba(109,40,217,.06); border: 1px solid #ede9fe; }
+    .inp {
+      width: 100%; border: 1px solid #e4dcf7; background: #faf8ff; border-radius: 14px; padding: 10px 12px;
+      font-size: 13px; outline: none; color: #1e1b2e;
+    }
+    .inp:focus { border-color: #8b5cf6; background: #fff; }
+    .btn-pri {
+      background: linear-gradient(135deg, #7c3aed, #db2777); color: #fff; border: none; border-radius: 14px;
+      padding: 10px 14px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn-soft {
+      background: #f3e8ff; color: #6d28d9; border: none; border-radius: 999px; padding: 6px 12px;
+      font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .badge-unpaid { background: #fee2e2; color: #b91c1c; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .badge-paid { background: #dcfce7; color: #15803d; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
     .privacy-blur { filter: blur(6px); user-select: none; }
-    .share { display: flex; height: 8px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.25); margin-top: 8px; }
-    .share i { display: block; height: 100%; transition: width .5s; }
-    .streak { background: rgba(255,255,255,.2); padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 600; }
-    .car { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x mandatory; scrollbar-width: none; }
-    .car::-webkit-scrollbar { display: none; }
-    .fc { flex: none; width: 150px; border-radius: 20px; padding: 14px; color: #fff; text-align: left; scroll-snap-align: start; box-shadow: var(--shadow); }
-    .fc .av { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 10px; }
-    .fc .nm { font-size: 13px; opacity: .95; }
-    .fc .bl { font-size: 20px; font-weight: 700; margin: 2px 0 8px; }
-    .fc .bar { height: 5px; border-radius: 4px; background: rgba(255,255,255,.3); overflow: hidden; }
-    .fc .bar i { display: block; height: 100%; background: #fff; border-radius: 4px; }
-    .fc small { display: block; font-size: 11px; opacity: .92; margin-top: 6px; }
-    .fc.add { background: var(--card); color: var(--chipfg); border: 2px dashed var(--bd); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; box-shadow: none; font-size: 12px; text-align: center; }
-    .card { background: var(--card); border: 1px solid var(--bd); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-    .bill-form { display: flex; gap: 6px; align-items: center; }
-    .bill-form input { min-width: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); font: inherit; font-size: 13px; outline: none; }
-    .bill-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--bd); }
-    .chat { display: flex; flex-direction: column; gap: 8px; }
-    .bub { max-width: 88%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.4; white-space: pre-line; }
-    .bub.u { align-self: flex-end; color: #fff; background: linear-gradient(135deg, var(--g1), var(--g2)); border-bottom-right-radius: 6px; }
-    .bub.a { align-self: flex-start; background: var(--card); border: 1px solid var(--bd); border-bottom-left-radius: 6px; box-shadow: var(--shadow); }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip { background: var(--chip); color: var(--chipfg); border-radius: 20px; padding: 7px 13px; font-size: 13px; font-weight: 500; white-space: nowrap; }
-    .chip.c { color: #fff; }
-    .chip.pri { background: linear-gradient(135deg, var(--g1), var(--g2)); color: #fff; }
-    .tx { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--card); border: 1px solid var(--bd); border-radius: 16px; cursor: pointer; }
-    .tx + .tx { margin-top: 8px; }
-    .ico { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: none; }
-    .ico.i { background: rgba(5,150,105,.14); color: var(--in); }
-    .ico.o { background: rgba(225,29,72,.13); color: var(--out); }
-    .tx .t { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; }
-    .tx .t small { display: flex; align-items: center; gap: 6px; font-weight: 400; color: var(--sec); font-size: 12px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .in { color: var(--in); }
-    .out { color: var(--out); }
-    .del-btn { width: 30px; height: 30px; border-radius: 10px; color: var(--sec); display: inline-flex; align-items: center; justify-content: center; flex: none; }
-    .del-btn:hover { background: rgba(225,29,72,.12); color: var(--out); }
-    .empty { text-align: center; padding: 24px 16px; background: var(--card); border: 2px dashed var(--bd); border-radius: 24px; }
-    .empty b { display: block; font-size: 16px; margin-bottom: 4px; }
-    .dock { background: var(--card); border-top: 1px solid var(--bd); }
-    .sugg { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px 0; scrollbar-width: none; }
-    .sugg::-webkit-scrollbar { display: none; }
-    .bar2 { display: flex; gap: 8px; padding: 10px 12px; align-items: center; }
-    .bar2 input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 16px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); font: inherit; font-size: 14px; outline: none; }
-    .send { width: 42px; height: 42px; border-radius: 50%; background: var(--chip); color: var(--chipfg); display: flex; align-items: center; justify-content: center; flex: none; }
-    .mic { width: 52px; height: 52px; border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--g1), var(--g2)); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 6px 16px rgba(219,39,119,.35); }
-    .nav { display: flex; border-top: 1px solid var(--bd); }
-    .nav button { flex: 1; padding: 10px 0 12px; font-size: 12px; color: var(--sec); display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .nav button.a { color: var(--g1); font-weight: 600; }
-    .nav .pill { width: 44px; height: 3px; border-radius: 2px; background: transparent; }
-    .nav .a .pill { background: linear-gradient(90deg, var(--g1), var(--g2)); }
-    .listen { position: absolute; inset: 0; background: rgba(18,15,36,.92); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; z-index: 8; text-align: center; padding: 24px; }
-    .listen.on { display: flex; }
-    .orb { width: 110px; height: 110px; border-radius: 50%; background: linear-gradient(135deg, var(--g1), var(--g2)); display: flex; align-items: center; justify-content: center; animation: pulse 1.4s infinite; }
-    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(236,72,153,.6); } 100% { box-shadow: 0 0 0 38px rgba(236,72,153,0); } }
-    .sheetbg { position: absolute; inset: 0; background: rgba(18,15,36,.5); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 4; }
-    .sheetbg.on { opacity: 1; pointer-events: auto; }
-    .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%; background: var(--bg); border-radius: 28px 28px 0 0; transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.9,.3,1); z-index: 5; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
-    .sheet.on { transform: none; }
-    .sh-head { padding: 20px; color: #fff; border-radius: 28px 28px 0 0; }
-    .sh-head .big { font-size: 34px; font-weight: 700; }
-    .sh-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat { background: var(--card); border: 1px solid var(--bd); border-radius: 16px; padding: 12px; }
-    .stat b { font-size: 17px; }
-    .modalbg { position: absolute; inset: 0; background: rgba(18,15,36,.55); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 9; }
-    .modalbg.on { display: flex; }
-    .modal { width: 100%; background: var(--card); border: 1px solid var(--bd); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
-    .modal h3 { margin: 0; font-size: 16px; }
-    .modal p { margin: 0; font-size: 13px; color: var(--sec); line-height: 1.4; }
-    .modal .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-    .modal input, .modal select { width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); font: inherit; font-size: 14px; outline: none; }
-    .donut-wrap { display: flex; align-items: center; gap: 14px; }
-    .donut-legend { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; min-width: 0; }
-    .donut-legend div { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .toast { position: absolute; left: 50%; bottom: 148px; transform: translate(-50%, 16px); background: var(--fg); color: var(--bg); padding: 9px 14px; border-radius: 20px; font-size: 13px; opacity: 0; pointer-events: none; transition: .25s; z-index: 7; max-width: 90%; display: flex; align-items: center; gap: 10px; }
-    .toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-    .toast button { background: rgba(255,255,255,.22); color: inherit; border-radius: 12px; padding: 3px 9px; font-size: 12px; font-weight: 600; }
-    .acc { background: var(--card); border: 1px solid var(--bd); border-radius: 18px; overflow: hidden; }
-    .acc > button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; text-align: left; }
-    .acc .av { width: 36px; height: 36px; border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
-    .acc .body { padding: 0 14px 14px; }
-    .lang-sel { background: var(--chip); color: var(--chipfg); border: 1px solid var(--bd); border-radius: 14px; padding: 5px 8px; font: inherit; font-size: 12px; font-weight: 600; outline: none; cursor: pointer; }
-    .side { width: 100%; max-width: 320px; }
-    .steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .steps button { width: 100%; text-align: left; background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 10px 12px; font-size: 13px; display: flex; gap: 10px; align-items: center; }
-    .steps .n { width: 24px; height: 24px; border-radius: 50%; background: var(--chip); color: var(--chipfg); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: none; }
-    .steps .done .n { background: var(--in); color: #fff; }
-    .steps small { display: block; color: var(--sec); font-size: 11px; }
-    @media (max-width: 600px) {
-      body { padding: 0; }
-      .wrap { display: block; max-width: none; }
-      .phone { max-width: none; height: 100dvh; border: none; border-radius: 0; box-shadow: none; }
-      .side { display: none; }
+    .tabbar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px;
+      background: rgba(255,255,255,.95); backdrop-filter: blur(12px); border-top: 1px solid #ede9fe;
+      display: flex; justify-content: space-around; align-items: center; padding: 8px 10px 12px; z-index: 30;
     }
+    .tab-btn { border: none; background: transparent; color: #6b7280; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 10px; }
+    .tab-btn.active { color: #7c3aed; }
+    .mic-fab {
+      width: 54px; height: 54px; border-radius: 999px; border: none; margin-top: -22px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; font-size: 22px;
+      box-shadow: 0 8px 20px rgba(124,58,237,.4); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .modalbg {
+      position: fixed; inset: 0; background: rgba(15,10,30,.52); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modalbg.on { display: flex; }
+    .modal {
+      width: 100%; max-width: 380px; background: #fff; border-radius: 22px; padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e1b2e; color: #fff;
+      padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; z-index: 80;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.on { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="phone" id="phone">
-      <div class="screen" id="screen"></div>
-      <div class="dock">
-        <div class="sugg" id="sugg"></div>
-        <div class="bar2">
-          <input id="inp" autocomplete="off">
-          <button class="send" id="send" aria-label="Send">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
-          </button>
-          <button class="mic" id="mic" aria-label="Speak">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-          </button>
-        </div>
-        <div class="nav">
-          <button id="t0" class="a"><span class="pill"></span>Home</button>
-          <button id="t1"><span class="pill"></span>Flows</button>
-        </div>
-      </div>
-      <div class="sheetbg" id="sheetbg"></div>
-      <div class="sheet" id="sheet"></div>
-      <div class="modalbg" id="modalbg"><div class="modal" id="modal"></div></div>
-      <div class="listen" id="listen">
-        <div class="orb">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-        </div>
-        <div id="lt" style="font-size:18px;max-width:300px">Listening...</div>
-        <button class="chip" id="lstop">Cancel</button>
-      </div>
-      <div class="toast" id="toast"></div>
-      <div class="listen" id="pinScreen" style="z-index:12;background:var(--bg);color:var(--fg)">
-        <h2 id="pinTitle">Enter 4-Digit PIN</h2>
-        <p class="sub" id="pinSub">Unlock your Voice Expense app</p>
-        <input id="pinInp" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="width:140px;text-align:center;font-size:28px;letter-spacing:8px;padding:10px;border-radius:16px;border:2px solid var(--bd);background:var(--card);color:var(--fg);outline:none">
-        <div class="chips">
-          <button class="chip pri" id="pinUnlock">Unlock</button>
-        </div>
-      </div>
-    </div>
-    <aside class="side">
-      <h2 id="sideTitle">Try it</h2>
-      <p class="sub" id="sideDesc"></p>
-      <ul class="steps" id="steps"></ul>
-      <button class="chip" id="reset" style="margin-top:12px">Reset demo</button>
-    </aside>
-  </div>
+  <div id="phone" class="app-shell"></div>
+  <div id="modalbg" class="modalbg"><div id="modal" class="modal"></div></div>
+  <div id="toast" class="toast"></div>
+  <input id="csvInput" type="file" accept=".csv" class="hidden" />
 
   <script>
-    const STORAGE_KEY = 'voice_expense_clean_v2';
-    const state = {
-      flows: [], txns: [], bills: [],
-      pending: null, message: null, spoken: null,
-      openId: null, tab: 0, nid: 1, expanded: {},
-      lang: 'en-IN', privacy: false, speakOn: false,
-      sheetRange: 'month',
-      insightRange: 'week',
-      pin: '', unlocked: true
-    };
-    let cmap = {}, feed = [], done = {}, lastTotal = 0, toastT = null, lastDeleted = null, rec = null;
+    const KEY = 'money_flow_v3';
+    const COLORS = [
+      ['#7c3aed', '#a855f7'], ['#0ea5e9', '#38bdf8'], ['#10b981', '#34d399'],
+      ['#f59e0b', '#fbbf24'], ['#ec4899', '#f472b6'], ['#ef4444', '#f87171']
+    ];
 
-    const I18N = {
-      'en-IN': {
-        appName: 'Voice Expense', allFlows: 'All flows', totalBalance: 'Total balance',
-        safeToday: 'Safe to spend today', dayStreak: 'day streak', flow: 'flow', flows: 'flows',
-        emptyTitle: 'Say hello to your money', emptySub: 'Tap the mic and say\n"credit salary 50000"',
-        yourFlows: 'Your flows', tapOpen: 'Tap to open', tapExpand: 'Tap a flow to expand',
-        addFlowCard: 'Say name & amount to add flow', assistant: 'Assistant', recent: 'Recent',
-        noFlowsTitle: 'No flows yet', noFlowsSub: 'Add one by voice to see details.',
-        fullDetails: 'Full details', inLbl: 'In', outLbl: 'Out', home: 'Home', flowsTab: 'Flows',
-        cancel: 'Cancel', listening: 'Listening', placeholder: 'Say or type: credit salary 50000',
-        currentBalance: 'Current balance', close: 'Close', received: 'Received', spent: 'Spent',
-        addCredit: '+ Credit', addExpense: '- Expense', settleLbl: 'Settle / Returned',
-        transactions: 'Transactions', nothingYet: 'Nothing yet.', creditLbl: 'Credit', expenseLbl: 'Expense',
-        billsTitle: 'Monthly fixed bills', billPh: 'Bill (e.g. Rent)', addBtn: 'Add', payBtn: 'Pay',
-        weeklyTitle: 'Top spending this week',
-        undo: 'Undo', removed: 'Removed', emptyFlowTitle: 'Empty flow',
-        emptyFlowMsg: n => `${n} has no transactions left. Shall I remove the entire flow?`,
-        yesRemove: 'Yes, remove flow', keepEmpty: 'Keep empty flow',
-        negCreditTitle: 'Removing this credit leaves a negative balance',
-        negCreditMsg: (amt, n, exp) => `Deleting ${amt} from ${n} while ${exp} in expenses exist leaves a negative balance.`,
-        editInstead: 'Edit Credit instead', delBoth: 'Delete Credit + expenses', delOnly: 'Keep expenses, delete Credit',
-        tryTitle: 'Try it', tryDesc: 'Type, tap the mic, or run these in order.', resetDemo: 'Reset demo',
-        noVoiceToast: l => `No ${l} voice installed on this device.`,
-        suggEmpty: [['credit salary 50000', 'credit salary 50000'], ['brother send 1000', 'brother send 1000']],
-        suggFilled: [['tea expense', 'tea expense'], ['deduct 200', 'deduct 200'], ['balance', 'balance'], ['sister 2000', 'sister 2000']]
-      },
-      'ta-en': {
-        appName: 'Voice Selavu', allFlows: 'Ellaa Kanakku', totalBalance: 'Motha Balance',
-        safeToday: 'Innaiku selavu limit', dayStreak: 'naal streak', flow: 'kanakku', flows: 'kanakkugal',
-        emptyTitle: 'Unga panatha track pannunga', emptySub: 'Mic-ah thatti sollunga\n"salary credit 50000"',
-        yourFlows: 'Unga Kanakkugal', tapOpen: 'Open panna thattunga', tapExpand: 'Expand panna thattunga',
-        addFlowCard: 'Pudhu kanakku add panna sollunga', assistant: 'Assistant', recent: 'Recent',
-        noFlowsTitle: 'Kanakku edhuvum illa', noFlowsSub: 'Voice-la onnu add pannunga.',
-        fullDetails: 'Full details', inLbl: 'Varavu', outLbl: 'Selavu', home: 'Home', flowsTab: 'Kanakkugal',
-        cancel: 'Cancel', listening: 'Kekudhu', placeholder: 'Sollunga illana type: salary 50000',
-        currentBalance: 'Ippo balance', close: 'Close', received: 'Varavu', spent: 'Selavu',
-        addCredit: '+ Varavu', addExpense: '- Selavu', settleLbl: 'Returned / Settle',
-        transactions: 'Transactions', nothingYet: 'Innum onnum illa.', creditLbl: 'Varavu', expenseLbl: 'Selavu',
-        billsTitle: 'Maadha fixed bills', billPh: 'Bill (e.g. Vaadagai)', addBtn: 'Add', payBtn: 'Pay',
-        weeklyTitle: 'Indha vaaram adhiga selavu',
-        undo: 'Undo', removed: 'Remove aachu', emptyFlowTitle: 'Empty kanakku',
-        emptyFlowMsg: n => `${n}-la endha entry-um illa. Indha kanakku remove pannava?`,
-        yesRemove: 'Aama, remove pannu', keepEmpty: 'Empty-ah irukattum',
-        negCreditTitle: 'Indha varavu delete panna balance minus aagum',
-        negCreditMsg: (amt, n, exp) => `${n}-la ${amt} delete panna ${exp} selavu irukku.`,
-        editInstead: 'Edit pannunga', delBoth: 'Varavu + selavu delete', delOnly: 'Varavu mattum delete',
-        tryTitle: 'Try panni paarunga', tryDesc: 'Type pannunga illana mic-ah thattunga.', resetDemo: 'Reset pannu',
-        noVoiceToast: l => `Indha device-la ${l} voice pack illa.`,
-        suggEmpty: [['salary credit 50000', 'credit salary 50000'], ['thambi send 1000', 'brother send 1000']],
-        suggFilled: [['tea selavu', 'tea expense'], ['deduct 200', 'deduct 200'], ['balance', 'balance'], ['thangachi 2000', 'sister 2000']]
-      },
-      'ta-IN': {
-        appName: 'குரல் செலவு', allFlows: 'அனைத்து கணக்குகள்', totalBalance: 'மொத்த இருப்பு',
-        safeToday: 'இன்று செலவிட பாதுகாப்பானது', dayStreak: 'நாள் தொடர்', flow: 'கணக்கு', flows: 'கணக்குகள்',
-        emptyTitle: 'உங்கள் பணத்தை நிர்வகிக்கவும்', emptySub: 'மைக்கை தட்டி\n"சம்பளம் 50000" எனச் சொல்லவும்',
-        yourFlows: 'உங்கள் கணக்குகள்', tapOpen: 'திறக்க தட்டவும்', tapExpand: 'விரிக்க தட்டவும்',
-        addFlowCard: 'புதிய கணக்கு சேர்க்க சொல்லவும்', assistant: 'உதவியாளர்', recent: 'சமீபத்தியவை',
-        noFlowsTitle: 'கணக்குகள் இல்லை', noFlowsSub: 'குரலில் ஒன்றைச் சேர்க்கவும்.',
-        fullDetails: 'முழு விவரங்கள்', inLbl: 'வரவு', outLbl: 'செலவு', home: 'முகப்பு', flowsTab: 'கணக்குகள்',
-        cancel: 'ரத்து', listening: 'கேட்கிறது', placeholder: 'சொல்லவும் அல்லது தட்டச்சு: சம்பளம் 50000',
-        currentBalance: 'தற்போதைய இருப்பு', close: 'மூடு', received: 'வரவு', spent: 'செலவு',
-        addCredit: '+ வரவு', addExpense: '- செலவு', settleLbl: 'திருப்பி செலுத்தியது',
-        transactions: 'பரிவர்த்தனைகள்', nothingYet: 'இன்னும் எதுவும் இல்லை.', creditLbl: 'வரவு', expenseLbl: 'செலவு',
-        billsTitle: 'மாதாந்திர நிலையான பில்கள்', billPh: 'பில் (எ.கா. வாடகை)', addBtn: 'சேர்', payBtn: 'செலுத்து',
-        weeklyTitle: 'இந்த வாரம் அதிக செலவு',
-        undo: 'மீட்டெடு', removed: 'நீக்கப்பட்டது', emptyFlowTitle: 'காலியான கணக்கு',
-        emptyFlowMsg: n => `${n} கணக்கில் பரிவர்த்தனைகள் இல்லை. முழு கணக்கையும் நீக்கவா?`,
-        yesRemove: 'ஆம், நீக்கு', keepEmpty: 'கணக்கை வைத்திரு',
-        negCreditTitle: 'இந்த வரவை நீக்கினால் இருப்பு மைனஸ் ஆகும்',
-        negCreditMsg: (amt, n, exp) => `${n} கணக்கில் ${exp} செலவுகள் இருக்கும்போது ${amt} நீக்குவது இருப்பை குறைக்கும்.`,
-        editInstead: 'வரவைத் திருத்து', delBoth: 'வரவு + செலவுகளை நீக்கு', delOnly: 'வரவை மட்டும் நீக்கு',
-        tryTitle: 'முயற்சி செய்', tryDesc: 'தட்டச்சு செய்யவும் அல்லது மைக்கை தட்டவும்.', resetDemo: 'மீட்டமை',
-        noVoiceToast: l => `இந்த சாதனத்தில் ${l} குரல் இல்லை.`,
-        suggEmpty: [['சம்பளம் 50000', 'credit salary 50000'], ['தம்பி 1000', 'brother send 1000']],
-        suggFilled: [['டீ செலவு', 'tea expense'], ['கழி 200', 'deduct 200'], ['இருப்பு', 'balance'], ['தங்கை 2000', 'sister 2000']]
-      },
-      'hi-IN': {
-        appName: 'वॉइस खर्च', allFlows: 'सभी खाते', totalBalance: 'कुल बैलेंस',
-        safeToday: 'आज खर्च करने योग्य', dayStreak: 'दिन स्ट्रीक', flow: 'खाता', flows: 'खाते',
-        emptyTitle: 'अपने पैसे ट्रैक करें', emptySub: 'माइक दबाएं और कहें\n"सैलरी 50000"',
-        yourFlows: 'आपके खाते', tapOpen: 'खोलने के लिए टैप करें', tapExpand: 'देखने के लिए टैप करें',
-        addFlowCard: 'नया खाता जोड़ने के लिए बोलें', assistant: 'सहायक', recent: 'हालिया',
-        noFlowsTitle: 'कोई खाता नहीं', noFlowsSub: 'आवाज़ से एक जोड़ें।',
-        fullDetails: 'पूरा विवरण', inLbl: 'आय', outLbl: 'खर्च', home: 'होम', flowsTab: 'खाते',
-        cancel: 'रद्द', listening: 'सुन रहा है', placeholder: 'बोलें या लिखें: सैलरी 50000',
-        currentBalance: 'वर्तमान बैलेंस', close: 'बंद करें', received: 'प्राप्त', spent: 'खर्च',
-        addCredit: '+ आय', addExpense: '- खर्च', settleLbl: 'लौटाया / सेटल',
-        transactions: 'लेनदेन', nothingYet: 'अभी कुछ नहीं।', creditLbl: 'आय', expenseLbl: 'खर्च',
-        billsTitle: 'मासिक फिक्स बिल', billPh: 'बिल (जैसे किराया)', addBtn: 'जोड़ें', payBtn: 'भुगतान',
-        weeklyTitle: 'इस सप्ताह सबसे ज़्यादा खर्च',
-        undo: 'पूर्ववत', removed: 'हटाया गया', emptyFlowTitle: 'खाली खाता',
-        emptyFlowMsg: n => `${n} में कोई लेनदेन नहीं बचा। क्या पूरा खाता हटाएं?`,
-        yesRemove: 'हाँ, हटाएं', keepEmpty: 'खाली रखें',
-        negCreditTitle: 'यह आय हटाने पर बैलेंस नेगेटिव होगा',
-        negCreditMsg: (amt, n, exp) => `${n} में ${exp} खर्च हैं। ${amt} हटाने से बैलेंस कम होगा।`,
-        editInstead: 'संपादित करें', delBoth: 'आय + खर्च हटाएं', delOnly: 'केवल आय हटाएं',
-        tryTitle: 'कोशिश करें', tryDesc: 'टाइप करें या माइक दबाएं।', resetDemo: 'रीसेट',
-        noVoiceToast: l => `इस डिवाइस पर ${l} वॉइस उपलब्ध नहीं है।`,
-        suggEmpty: [['सैलरी 50000', 'credit salary 50000'], ['भाई 1000', 'brother send 1000']],
-        suggFilled: [['चाय खर्च', 'tea expense'], ['घटाएं 200', 'deduct 200'], ['बैलेंस', 'balance'], ['बहन 2000', 'sister 2000']]
-      },
-      'te-IN': {
-        appName: 'వాయిస్ ఖర్చు', allFlows: 'అన్ని ఖాతాలు', totalBalance: 'మొత్తం బ్యాలెన్స్',
-        safeToday: 'ఈరోజు ఖర్చు పరిమితి', dayStreak: 'రోజుల స్ట్రీక్', flow: 'ఖాతా', flows: 'ఖాతాలు',
-        emptyTitle: 'మీ డబ్బును ట్రాక్ చేయండి', emptySub: 'మైక్ నొక్కి\n"జీతం 50000" అని చెప్పండి',
-        yourFlows: 'మీ ఖాతాలు', tapOpen: 'తెరవడానికి నొక్కండి', tapExpand: 'విస్తరించడానికి నొక్కండి',
-        addFlowCard: 'కొత్త ఖాతా జోడించండి', assistant: 'సహాయకుడు', recent: 'ఇటీవలివి',
-        noFlowsTitle: 'ఖాతాలు లేవు', noFlowsSub: 'వాయిస్ ద్వారా జోడించండి.',
-        fullDetails: 'పూర్తి వివరాలు', inLbl: 'ఆదాయం', outLbl: 'ఖర్చు', home: 'హోమ్', flowsTab: 'ఖాతాలు',
-        cancel: 'రద్దు', listening: 'వింటోంది', placeholder: 'చెప్పండి లేదా టైప్ చేయండి: జీతం 50000',
-        currentBalance: 'ప్రస్తుత బ్యాలెన్స్', close: 'మూసివేయి', received: 'వచ్చినవి', spent: 'ఖర్చు చేసినవి',
-        addCredit: '+ ఆదాయం', addExpense: '- ఖర్చు', settleLbl: 'తిరిగి ఇచ్చినవి',
-        transactions: 'లావాదేవీలు', nothingYet: 'ఇంకా ఏమీ లేదు.', creditLbl: 'ఆదాయం', expenseLbl: 'ఖర్చు',
-        billsTitle: 'నెలవారీ స్థిర బిల్లులు', billPh: 'బిల్లు (ఉదా. అద్దె)', addBtn: 'జోడించు', payBtn: 'చెల్లించు',
-        weeklyTitle: 'ఈ వారం ఎక్కువ ఖర్చు',
-        undo: 'రద్దుచేయి', removed: 'తొలగించబడింది', emptyFlowTitle: 'ఖాళీ ఖాతా',
-        emptyFlowMsg: n => `${n} లో లావాదేవీలు లేవు. మొత్తం ఖాతా తొలగించాలా?`,
-        yesRemove: 'అవును, తొలగించు', keepEmpty: 'ఖాళీగా ఉంచు',
-        negCreditTitle: 'దీన్ని తొలగిస్తే బ్యాలెన్స్ మైనస్ అవుతుంది',
-        negCreditMsg: (amt, n, exp) => `${n} లో ${exp} ఖర్చులు ఉన్నాయి.`,
-        editInstead: 'మార్చండి', delBoth: 'ఆదాయం + ఖర్చులు తొలగించు', delOnly: 'ఆదాయం మాత్రమే తొలగించు',
-        tryTitle: 'ప్రయత్నించండి', tryDesc: 'టైప్ చేయండి లేదా మైక్ నొక్కండి.', resetDemo: 'రీసెట్',
-        noVoiceToast: l => `ఈ పరికరంలో ${l} వాయిస్ లేదు.`,
-        suggEmpty: [['జీతం 50000', 'credit salary 50000'], ['సోదరుడు 1000', 'brother send 1000']],
-        suggFilled: [['టీ ఖర్చు', 'tea expense'], ['తగ్గించు 200', 'deduct 200'], ['బ్యాలెన్స్', 'balance'], ['చెల్లి 2000', 'sister 2000']]
-      },
-      'kn-IN': {
-        appName: 'ವಾಯ್ಸ್ ವೆಚ್ಚ', allFlows: 'ಎಲ್ಲಾ ಖಾತೆಗಳು', totalBalance: 'ಒಟ್ಟು ಬ್ಯಾಲೆನ್ಸ್',
-        safeToday: 'ಇಂದು ಖರ್ಚು ಮಿತಿ', dayStreak: 'ದಿನಗಳ ಸ್ಟ್ರೀಕ್', flow: 'ಖಾತೆ', flows: 'ಖಾತೆಗಳು',
-        emptyTitle: 'ನಿಮ್ಮ ಹಣವನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ', emptySub: 'ಮೈಕ್ ಒತ್ತಿ\n"ಸಂಬಳ 50000" ಎಂದು ಹೇಳಿ',
-        yourFlows: 'ನಿಮ್ಮ ಖಾತೆಗಳು', tapOpen: 'ತೆರೆಯಲು ಟ್ಯಾಪ್ ಮಾಡಿ', tapExpand: 'ವಿಸ್ತರಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ',
-        addFlowCard: 'ಹೊಸ ಖಾತೆ ಸೇರಿಸಿ', assistant: 'ಸಹಾಯಕ', recent: 'ಇತ್ತೀಚಿನವು',
-        noFlowsTitle: 'ಖಾತೆಗಳಿಲ್ಲ', noFlowsSub: 'ಧ್ವನಿಯ ಮೂಲಕ ಸೇರಿಸಿ.',
-        fullDetails: 'ಪೂರ್ಣ ವಿವರಗಳು', inLbl: 'ಆದಾಯ', outLbl: 'ವೆಚ್ಚ', home: 'ಮುಖಪುಟ', flowsTab: 'ಖಾತೆಗಳು',
-        cancel: 'ರದ್ದು', listening: 'ಆಲಿಸುತ್ತಿದೆ', placeholder: 'ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ: ಸಂಬಳ 50000',
-        currentBalance: 'ಪ್ರಸ್ತುತ ಬ್ಯಾಲೆನ್ಸ್', close: 'ಮುಚ್ಚಿ', received: 'ಬಂದದ್ದು', spent: 'ಖರ್ಚು',
-        addCredit: '+ ಆದಾಯ', addExpense: '- ವೆಚ್ಚ', settleLbl: 'ವಾಪಸ್ / ಸೆಟಲ್',
-        transactions: 'ವಹಿವಾಟುಗಳು', nothingYet: 'ಇನ್ನೂ ಏನೂ ಇಲ್ಲ.', creditLbl: 'ಆದಾಯ', expenseLbl: 'ವೆಚ್ಚ',
-        billsTitle: 'ಮಾಸಿಕ ಸ್ಥಿರ ಬಿಲ್‌ಗಳು', billPh: 'ಬಿಲ್ (ಉದಾ. ಬಾಡಿಗೆ)', addBtn: 'ಸೇರಿಸಿ', payBtn: 'ಪಾವತಿಸಿ',
-        weeklyTitle: 'ಈ ವಾರ ಹೆಚ್ಚಿನ ವೆಚ್ಚ',
-        undo: 'ರದ್ದುಮಾಡು', removed: 'ತೆಗೆಯಲಾಗಿದೆ', emptyFlowTitle: 'ಖಾಲಿ ಖಾತೆ',
-        emptyFlowMsg: n => `${n} ನಲ್ಲಿ ವಹಿವಾಟುಗಳಿಲ್ಲ. ಪೂರ್ಣ ಖಾತೆಯನ್ನು ತೆಗೆಯಲೇ?`,
-        yesRemove: 'ಹೌದು, ತೆಗೆಯಿರಿ', keepEmpty: 'ಖಾಲಿ ಇರಲಿ',
-        negCreditTitle: 'ಇದನ್ನು ತೆಗೆದರೆ ಬ್ಯಾಲೆನ್ಸ್ ಮೈನಸ್ ಆಗುತ್ತದೆ',
-        negCreditMsg: (amt, n, exp) => `${n} ನಲ್ಲಿ ${exp} ವೆಚ್ಚಗಳಿವೆ.`,
-        editInstead: 'ತಿದ್ದುಪಡಿ', delBoth: 'ಆದಾಯ + ವೆಚ್ಚ ತೆಗೆಯಿರಿ', delOnly: 'ಆದಾಯ ಮಾತ್ರ ತೆಗೆಯಿರಿ',
-        tryTitle: 'ಪ್ರಯತ್ನಿಸಿ', tryDesc: 'ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ.', resetDemo: 'ರೀಸೆಟ್',
-        noVoiceToast: l => `ಈ ಸಾಧನದಲ್ಲಿ ${l} ಧ್ವನಿ ಇಲ್ಲ.`,
-        suggEmpty: [['ಸಂಬಳ 50000', 'credit salary 50000'], ['ಸಹೋದರ 1000', 'brother send 1000']],
-        suggFilled: [['ಚಹಾ ವೆಚ್ಚ', 'tea expense'], ['ಕಳೆಯಿರಿ 200', 'deduct 200'], ['ಬ್ಯಾಲೆನ್ಸ್', 'balance'], ['ತಂಗಿ 2000', 'sister 2000']]
-      },
-      'ml-IN': {
-        appName: 'വോയിസ് ചെലവ്', allFlows: 'എല്ലാ അക്കൗണ്ടുകളും', totalBalance: 'ആകെ ബാലൻസ്',
-        safeToday: 'ഇന്നത്തെ ചെലവ് പരിധി', dayStreak: 'ദിവസ സ്ട്രീക്ക്', flow: 'അക്കൗണ്ട്', flows: 'അക്കൗണ്ടുകൾ',
-        emptyTitle: 'നിങ്ങളുടെ പണം ട്രാക്ക് ചെയ്യുക', emptySub: 'മൈക്ക് അമർത്തി\n"ശമ്പളം 50000" എന്ന് പറയുക',
-        yourFlows: 'നിങ്ങളുടെ അക്കൗണ്ടുകൾ', tapOpen: 'തുറക്കാൻ ടാപ്പ് ചെയ്യുക', tapExpand: 'വികസിപ്പിക്കാൻ ടാപ്പ് ചെയ്യുക',
-        addFlowCard: 'പുതിയ അക്കൗണ്ട് ചേർക്കുക', assistant: 'സഹായി', recent: 'സമീപകാലത്തേത്',
-        noFlowsTitle: 'അക്കൗണ്ടുകളില്ല', noFlowsSub: 'ശബ്ദത്തിലൂടെ ചേർക്കുക.',
-        fullDetails: 'പൂർണ്ണ വിവരങ്ങൾ', inLbl: 'വരവ്', outLbl: 'ചെലവ്', home: 'ഹോം', flowsTab: 'അക്കൗണ്ടുകൾ',
-        cancel: 'റദ്ദാക്കുക', listening: 'കേൾക്കുന്നു', placeholder: 'പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക: ശമ്പളം 50000',
-        currentBalance: 'നിലവിലെ ബാലൻസ്', close: 'അടയ്ക്കുക', received: 'ലഭിച്ചത്', spent: 'ചെലവഴിച്ചത്',
-        addCredit: '+ വരവ്', addExpense: '- ചെലവ്', settleLbl: 'തിരികെ ലഭിച്ചത്',
-        transactions: 'ഇടപാടുകൾ', nothingYet: 'ഇതുവരെ ഒന്നുമില്ല.', creditLbl: 'വരവ്', expenseLbl: 'ചെലവ്',
-        billsTitle: 'പ്രതിമാസ ബില്ലുകൾ', billPh: 'ബിൽ (ഉദാ. വാടക)', addBtn: 'ചേർക്കുക', payBtn: 'അടയ്ക്കുക',
-        weeklyTitle: 'ഈ ആഴ്ചയിലെ ഉയർന്ന ചെലവ്',
-        undo: 'പഴയപടിയാക്കുക', removed: 'നീക്കം ചെയ്തു', emptyFlowTitle: 'ശൂന്യമായ അക്കൗണ്ട്',
-        emptyFlowMsg: n => `${n}-ൽ ഇടപാടുകളില്ല. അക്കൗണ്ട് നീക്കം ചെയ്യണോ?`,
-        yesRemove: 'അതെ, നീക്കം ചെയ്യുക', keepEmpty: 'സൂക്ഷിക്കുക',
-        negCreditTitle: 'ഇത് നീക്കിയാൽ ബാലൻസ് മൈനസ് ആകും',
-        negCreditMsg: (amt, n, exp) => `${n}-ൽ ${exp} ചെലവുകളുണ്ട്.`,
-        editInstead: 'തിരുത്തുക', delBoth: 'വരവും ചെലവും നീക്കുക', delOnly: 'വരവ് മാത്രം നീക്കുക',
-        tryTitle: 'പരീക്ഷിക്കുക', tryDesc: 'ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ മൈക്ക് അമർത്തുക.', resetDemo: 'റീസെറ്റ്',
-        noVoiceToast: l => `ഈ ഉപകരണത്തിൽ ${l} ശബ്ദം ഇല്ല.`,
-        suggEmpty: [['ശമ്പളം 50000', 'credit salary 50000'], ['സഹോദരൻ 1000', 'brother send 1000']],
-        suggFilled: [['ചായ ചെലവ്', 'tea expense'], ['കുറയ്ക്കുക 200', 'deduct 200'], ['ബാലൻസ്', 'balance'], ['സഹോദരി 2000', 'sister 2000']]
+    const defaultState = () => ({
+      tab: 0,
+      privacy: false,
+      speakOn: false,
+      pin: '',
+      unlocked: false,
+      billFilter: 'all',
+      gtFilter: 'all',
+      openFlowId: null,
+      lastSummaryDate: '',
+      summaryTime: '21:00',
+      defaultWaPhone: '',
+      defaultEmail: '',
+      flows: [
+        { id: 'f1', name: 'Salary', color: 0 },
+        { id: 'f2', name: 'Home', color: 2 }
+      ],
+      txns: [
+        { id: 't1', flowId: 'f1', income: true, amount: 50000, note: 'Monthly salary', time: Date.now() - 86400000 * 2 },
+        { id: 't2', flowId: 'f2', income: false, amount: 450, note: 'Groceries', time: Date.now() - 86400000 }
+      ],
+      bills: [
+        { id: 'b1', name: 'Child', amount: 2000, freq: 'weekly', paidKey: '', paidDate: '' },
+        { id: 'b2', name: 'Rent', amount: 8500, freq: 'monthly', paidKey: '', paidDate: '' }
+      ],
+      givenTaken: [
+        { id: 'g1', name: 'Arun', amount: 500, reason: 'Hand loan', date: new Date().toLocaleString(), taken: false }
+      ]
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return defaultState();
+        const s = JSON.parse(raw);
+        return Object.assign(defaultState(), s, { unlocked: !s.pin });
+      } catch (e) {
+        return defaultState();
       }
-    };
+    }
 
-    const FLOW_TR = {
-      'ta-IN': { salary: 'சம்பளம்', brother: 'தம்பி', sister: 'தங்கை', rent: 'வாடகை', home: 'வீடு', food: 'உணவு', tea: 'டீ', petrol: 'பெட்ரோல்', travel: 'பயணம்' },
-      'ta-en': { salary: 'Sambalam', brother: 'Thambi', sister: 'Thangachi', rent: 'Vaadagai', home: 'Veedu', food: 'Saapadu', tea: 'Tea', petrol: 'Petrol', travel: 'Travel' },
-      'hi-IN': { salary: 'सैलरी', brother: 'भाई', sister: 'बहन', rent: 'किराया', home: 'घर', food: 'खाना', tea: 'चाय', petrol: 'पेट्रोल', travel: 'यात्रा' },
-      'te-IN': { salary: 'జీతం', brother: 'సోదరుడు', sister: 'చెల్లి', rent: 'అద్దె', home: 'ఇల్లు', food: 'భోజనం', tea: 'టీ', petrol: 'పెట్రోల్', travel: 'ప్రయాణం' },
-      'kn-IN': { salary: 'ಸಂಬಳ', brother: 'ಸಹೋದರ', sister: 'ತಂಗಿ', rent: 'ಬಾಡಿಗೆ', home: 'ಮನೆ', food: 'ಊಟ', tea: 'ಚಹಾ', petrol: 'ಪೆಟ್ರೋಲ್', travel: 'ಪ್ರಯಾಣ' },
-      'ml-IN': { salary: 'ശമ്പളം', brother: 'സഹോദരൻ', sister: 'സഹോദരി', rent: 'വാടക', home: 'വീട്', food: 'ഭക്ഷണം', tea: 'ചായ', petrol: 'പെട്രോൾ', travel: 'യാത്ര' }
-    };
+    let state = loadState();
+    let popupShownThisOpen = false;
 
-    const SPEAK_LOCAL = {
-      'en-IN': {
-        on: b => `Voice feedback on. Total balance ${b}.`,
-        credit: (n, a, b) => `Credited ${a} to ${n}. Balance ${b}.`,
-        newFlow: (n, a, b) => `New flow created: ${n}. Credited ${a}. Balance ${b}.`,
-        deduct: (n, a, b, note) => `Deducted ${a}${note ? ` (${note})` : ''} from ${n}. Balance ${b}.`,
-        low: (n, b) => `${n} has only ${b}. Nothing was saved.`,
-        bal: b => `Total balance is ${b}.`,
-        ask: 'Deduct from which flow?'
-      },
-      'ta-en': {
-        on: b => `Voice feedback on. Motha balance ${b}.`,
-        credit: (n, a, b) => `${n}-la ${a} varavu aachu. Balance ${b}.`,
-        newFlow: (n, a, b) => `Pudhu kanakku ${n}. ${a} varavu. Balance ${b}.`,
-        deduct: (n, a, b, note) => `${n}-la ${a}${note ? ` (${note})` : ''} selavu aachu. Balance ${b}.`,
-        low: (n, b) => `${n}-la ${b} dhaan irukku. Save aagala.`,
-        bal: b => `Motha balance ${b}.`,
-        ask: 'Endha kanakku-la irundhu edukkanum?'
-      },
-      'ta-IN': {
-        on: b => `குரல் பதில் இயக்கப்பட்டது. மொத்த இருப்பு ${b}.`,
-        credit: (n, a, b) => `${n} கணக்கில் ${a} வரவு. இருப்பு ${b}.`,
-        newFlow: (n, a, b) => `புதிய கணக்கு ${n}. ${a} வரவு. இருப்பு ${b}.`,
-        deduct: (n, a, b, note) => `${n} கணக்கில் ${a}${note ? ` (${note})` : ''} செலவு. இருப்பு ${b}.`,
-        low: (n, b) => `${n} கணக்கில் ${b} மட்டுமே உள்ளது. சேமிக்கப்படவில்லை.`,
-        bal: b => `மொத்த இருப்பு ${b}.`,
-        ask: 'எந்த கணக்கில் இருந்து கழிக்க வேண்டும்?'
-      },
-      'hi-IN': {
-        on: b => `वॉइस फीडबैक चालू। कुल बैलेंस ${b}।`,
-        credit: (n, a, b) => `${n} में ${a} जमा हुए। बैलेंस ${b}।`,
-        newFlow: (n, a, b) => `नया खाता ${n}। ${a} जमा। बैलेंस ${b}।`,
-        deduct: (n, a, b, note) => `${n} से ${a}${note ? ` (${note})` : ''} खर्च। बैलेंस ${b}।`,
-        low: (n, b) => `${n} में केवल ${b} हैं। सेव नहीं हुआ।`,
-        bal: b => `कुल बैलेंस ${b} है।`,
-        ask: 'किस खाते से घटाना है?'
-      },
-      'te-IN': {
-        on: b => `వాయిస్ ఫీడ్‌బ్యాక్ ఆన్. మొత్తం బ్యాలెన్స్ ${b}.`,
-        credit: (n, a, b) => `${n} లో ${a} జమ అయింది. బ్యాలెన్స్ ${b}.`,
-        newFlow: (n, a, b) => `కొత్త ఖాతా ${n}. ${a} జమ. బ్యాలెన్స్ ${b}.`,
-        deduct: (n, a, b, note) => `${n} నుండి ${a}${note ? ` (${note})` : ''} ఖర్చు. బ్యాలెన్స్ ${b}.`,
-        low: (n, b) => `${n} లో ${b} మాత్రమే ఉంది.`,
-        bal: b => `మొత్తం బ్యాలెన్స్ ${b}.`,
-        ask: 'ఏ ఖాతా నుండి తీసివేయాలి?'
-      },
-      'kn-IN': {
-        on: b => `ವಾಯ್ಸ್ ಫೀಡ್‌ಬ್ಯಾಕ್ ಆನ್. ಒಟ್ಟು ಬ್ಯಾಲೆನ್ಸ್ ${b}.`,
-        credit: (n, a, b) => `${n} ನಲ್ಲಿ ${a} ಜಮೆಯಾಗಿದೆ. ಬ್ಯಾಲೆನ್ಸ್ ${b}.`,
-        newFlow: (n, a, b) => `ಹೊಸ ಖಾತೆ ${n}. ${a} ಜಮೆ. ಬ್ಯಾಲೆನ್ಸ್ ${b}.`,
-        deduct: (n, a, b, note) => `${n} ನಿಂದ ${a}${note ? ` (${note})` : ''} ವೆಚ್ಚ. ಬ್ಯಾಲೆನ್ಸ್ ${b}.`,
-        low: (n, b) => `${n} ನಲ್ಲಿ ${b} ಮಾತ್ರ ಇದೆ.`,
-        bal: b => `ಒಟ್ಟು ಬ್ಯಾಲೆನ್ಸ್ ${b}.`,
-        ask: 'ಯಾವ ಖಾತೆಯಿಂದ ಕಳೆಯಬೇಕು?'
-      },
-      'ml-IN': {
-        on: b => `വോയിസ് ഫീഡ്‌ബാക്ക് ഓൺ. ആകെ ബാലൻസ് ${b}.`,
-        credit: (n, a, b) => `${n}-ൽ ${a} വരവ്. ബാലൻസ് ${b}.`,
-        newFlow: (n, a, b) => `പുതിയ അക്കൗണ്ട് ${n}. ${a} വരവ്. ബാലൻസ് ${b}.`,
-        deduct: (n, a, b, note) => `${n}-ൽ നിന്ന് ${a}${note ? ` (${note})` : ''} ചെലവ്. ബാലൻസ് ${b}.`,
-        low: (n, b) => `${n}-ൽ ${b} മാത്രമേയുള്ളൂ.`,
-        bal: b => `ആകെ ബാലൻസ് ${b}.`,
-        ask: 'ഏത് അക്കൗണ്ടിൽ നിന്നാണ് കുറയ്ക്കേണ്ടത്?'
-      }
+    const save = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ ...state, unlocked: false }));
+      } catch (e) {}
     };
 
     const $ = id => document.getElementById(id);
-    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const tr = k => (I18N[state.lang] || I18N['en-IN'])[k] || I18N['en-IN'][k] || k;
-    const spk = () => SPEAK_LOCAL[state.lang] || SPEAK_LOCAL['en-IN'];
-    const trFlowName = name => {
-      const m = FLOW_TR[state.lang];
-      return (m && m[String(name).toLowerCase()]) || name;
-    };
-    const fmt = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(n);
-    const fmtAmt = n => state.privacy ? '₹••••' : fmt(n);
-    const bal = id => state.txns.filter(t => t.flowId === id).reduce((a, t) => a + (t.income ? t.amount : -t.amount), 0);
-    const sum = (id, inc) => state.txns.filter(t => t.flowId === id && t.income === inc).reduce((a, t) => a + t.amount, 0);
-    const PAL = [['#7c3aed', '#c084fc'], ['#0284c7', '#38bdf8'], ['#ea580c', '#fdba74'], ['#059669', '#6ee7b7'], ['#db2777', '#f9a8d4'], ['#ca8a04', '#fde047']];
-    const col = f => cmap[f.id] || (cmap[f.id] = PAL[Object.keys(cmap).length % PAL.length]);
-    const grad = f => `linear-gradient(135deg,${col(f)[0]},${col(f)[1]})`;
-    const when = t => new Date(t).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const up = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
-    const down = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>';
-    const trash = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
-    const eyeSvg = off => off
-      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 20c-7 0-11-8-11-8a21.8 21.8 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19M1 1l22 22"/></svg>'
-      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-    const spkSvg = on => on
-      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
-      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    const uid = p => p + Math.random().toString(36).slice(2, 9);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const fmt = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    function saveState() {
+    function nowClock() {
+      return new Date().toLocaleString('en-IN', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+
+    function periodKey(freq, dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      if (freq === 'daily') return `${y}-${m}-${d}`;
+      if (freq === 'weekly') {
+        const tmp = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+        const dayNum = tmp.getUTCDay() || 7;
+        tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+        const wk = String(Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7)).padStart(2, '0');
+        return `${tmp.getUTCFullYear()}-W${wk}`;
+      }
+      if (freq === 'yearly') return `${y}`;
+      return `${y}-${m}`;
+    }
+
+    const isBillPaid = b => b.paidKey && b.paidKey === periodKey(b.freq || 'monthly');
+    const bal = fid => state.txns.filter(t => t.flowId === fid).reduce((a, t) => a + (t.income ? t.amount : -t.amount), 0);
+    const totalBal = () => state.flows.reduce((a, f) => a + bal(f.id), 0);
+
+    let toastTimer;
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+    }
+
+    function speak(text) {
+      if (!state.speakOn || !('speechSynthesis' in window)) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          flows: state.flows, txns: state.txns, bills: state.bills, nid: state.nid,
-          cmap, feed: feed.slice(-30), lang: state.lang, privacy: state.privacy, speakOn: state.speakOn,
-          pin: state.pin
-        }));
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-IN';
+        speechSynthesis.speak(u);
       } catch (e) {}
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const s = JSON.parse(raw);
-        if (Array.isArray(s.flows)) state.flows = s.flows;
-        if (Array.isArray(s.txns)) state.txns = s.txns;
-        if (Array.isArray(s.bills)) state.bills = s.bills;
-        if (typeof s.nid === 'number') state.nid = s.nid;
-        if (s.cmap) cmap = s.cmap;
-        if (Array.isArray(s.feed)) feed = s.feed;
-        if (typeof s.lang === 'string') state.lang = s.lang;
-        state.privacy = !!s.privacy;
-        state.speakOn = !!s.speakOn;
-        if (typeof s.pin === 'string' && s.pin.length === 4) {
-          state.pin = s.pin;
-          state.unlocked = false;
-        }
-      } catch (e) {}
-    }
-
-    function promptPinSetup() {
-      const hasPin = !!state.pin;
-      $('modal').innerHTML = `<h3>${hasPin ? 'Manage App Lock PIN' : 'Set 4-Digit App Lock'}</h3>
-        <p>${hasPin ? 'Enter a new 4-digit PIN to change it, or tap Remove PIN to turn it off.' : 'Protect your expenses on this phone with a 4-digit PIN.'}</p>
-        <input id="setPinInp" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" style="text-align:center;font-size:20px;letter-spacing:6px">
-        <div class="actions">
-          <button class="chip pri" id="setPinSave">${hasPin ? 'Update PIN' : 'Enable PIN'}</button>
-          ${hasPin ? '<button class="chip" id="setPinRemove" style="color:var(--out)">Remove PIN</button>' : ''}
-          <button class="chip" id="setPinCancel">${tr('cancel')}</button>
-        </div>`;
+    function openModal(html) {
+      $('modal').innerHTML = html;
       $('modalbg').classList.add('on');
-      $('setPinInp').focus();
-      $('setPinSave').onclick = () => {
-        const val = $('setPinInp').value.trim();
-        if (!/^\d{4}$/.test(val)) { toast('Enter exactly 4 digits'); return; }
-        state.pin = val;
-        state.unlocked = true;
-        $('modalbg').classList.remove('on');
-        buzz();
+    }
+
+    function closeModal() {
+      $('modalbg').classList.remove('on');
+    }
+
+    $('modalbg').addEventListener('click', e => {
+      if (e.target === $('modalbg')) closeModal();
+    });
+
+    function checkUnpaidBillsPopup() {
+      if (popupShownThisOpen || (state.pin && !state.unlocked)) return;
+      const unpaid = state.bills.filter(b => !isBillPaid(b));
+      if (!unpaid.length) return;
+      popupShownThisOpen = true;
+      openModal(`
+        <h3 class="text-base font-bold text-gray-900 mb-1">Pending Reminder Bills</h3>
+        <p class="text-xs text-gray-500 mb-3">You have ${unpaid.length} unpaid bill(s) for the current period:</p>
+        <div class="space-y-1.5 max-h-48 overflow-y-auto mb-4">
+          ${unpaid.map(b => `
+            <div class="flex items-center justify-between bg-red-50 border border-red-100 rounded-xl px-3 py-2 text-xs">
+              <div>
+                <div class="font-bold text-gray-900">${esc(b.name)}</div>
+                <div class="text-[10px] text-gray-500 uppercase">${esc(b.freq || 'monthly')}</div>
+              </div>
+              <div class="font-bold text-red-600">${fmt(b.amount)}</div>
+            </div>`).join('')}
+        </div>
+        <button class="btn-pri w-full" onclick="closeModal()">Got it</button>
+      `);
+    }
+
+    // Daily Full Summary (Full detailed report for WhatsApp + Email)
+    function formatSummaryTimeLabel(hhmm) {
+      const [hStr, mStr] = (hhmm || '21:00').split(':');
+      const h = parseInt(hStr, 10) || 0;
+      const m = parseInt(mStr, 10) || 0;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 || 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    function buildDaily9PMSummary() {
+      const timeLabel = formatSummaryTimeLabel(state.summaryTime);
+      const todayKey = periodKey('daily');
+      const todayTxns = state.txns.filter(t => periodKey('daily', new Date(t.time)) === todayKey);
+      const todayIn = todayTxns.filter(t => t.income).reduce((a, t) => a + t.amount, 0);
+      const todayOut = todayTxns.filter(t => !t.income).reduce((a, t) => a + t.amount, 0);
+      const unpaidBills = state.bills.filter(b => !isBillPaid(b));
+      const pendingGT = state.givenTaken.filter(g => !g.taken);
+      const pendingGTSum = pendingGT.reduce((a, g) => a + g.amount, 0);
+
+      const lines = [
+        `*Money Flow — ${timeLabel} Full Daily Report*`,
+        `Generated: ${nowClock()}`,
+        ``,
+        `*1. Overall Balance*`,
+        `Total Balance: ${fmt(totalBal())}`,
+        ...state.flows.map(f => `• ${f.name}: ${fmt(bal(f.id))}`),
+        ``,
+        `*2. Today's Transactions (${todayTxns.length})*`,
+        `Credit: +${fmt(todayIn)} | Expense: -${fmt(todayOut)}`
+      ];
+
+      if (todayTxns.length) {
+        todayTxns.forEach(t => {
+          const f = state.flows.find(x => x.id === t.flowId);
+          const dt = new Date(t.time).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          lines.push(`• [${dt}] ${f ? f.name : 'General'} — ${t.note || (t.income ? 'Credit' : 'Expense')}: ${t.income ? '+' : '-'}${fmt(t.amount)}`);
+        });
+      } else {
+        lines.push(`• No transactions recorded today.`);
+      }
+
+      lines.push(``, `*3. Reminder Bill Details (${state.bills.length})*`);
+      if (state.bills.length) {
+        state.bills.forEach(b => {
+          const paid = isBillPaid(b);
+          const st = paid ? `Paid${b.paidDate ? ' on ' + b.paidDate : ''}` : 'UNPAID';
+          lines.push(`• ${b.name} — ${fmt(b.amount)} [${(b.freq || 'monthly').toUpperCase()}] · ${st}`);
+        });
+      } else {
+        lines.push(`• No reminder bills added.`);
+      }
+
+      lines.push(``, `*4. Given & Taken Details (${state.givenTaken.length})*`);
+      if (state.givenTaken.length) {
+        state.givenTaken.forEach(g => {
+          lines.push(`• ${g.name} — ${fmt(g.amount)} | Reason: ${g.reason || 'N/A'} | ${g.date} | ${g.taken ? 'Taken' : 'UNTAKEN'}`);
+        });
+      } else {
+        lines.push(`• No given & taken entries.`);
+      }
+
+      return { text: lines.join('\n'), todayIn, todayOut, todayTxns, unpaidBills, pendingGT, pendingGTSum };
+    }
+
+    function openDaily9PMSummary(isAuto = false) {
+      const s = buildDaily9PMSummary();
+      const timeLabel = formatSummaryTimeLabel(state.summaryTime);
+      if (isAuto) {
+        state.lastSummaryDate = periodKey('daily');
+        save();
+      }
+      openModal(`
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="text-base font-bold text-gray-900">🌙 ${timeLabel} Full Summary</h3>
+          ${isAuto ? '<span class="text-[10px] font-bold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">Auto</span>' : ''}
+        </div>
+        <div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 mb-2">
+          <label class="text-[11px] font-semibold text-gray-600" for="sumTimeInp">Daily Summary Time</label>
+          <input id="sumTimeInp" type="time" class="text-xs font-bold text-purple-700 bg-transparent outline-none cursor-pointer" value="${esc(state.summaryTime || '21:00')}" />
+        </div>
+        <p class="text-[11px] text-gray-500 mb-2">Complete report with date, time &amp; full descriptions:</p>
+        <div class="bg-purple-50 border border-purple-100 rounded-xl p-2.5 text-[11px] space-y-1 mb-2">
+          <div class="flex justify-between"><span>Total Balance</span><b class="text-purple-900">${fmt(totalBal())}</b></div>
+          <div class="flex justify-between"><span>Today's Credit / Expense</span><span><b class="text-green-600">+${fmt(s.todayIn)}</b> / <b class="text-red-500">-${fmt(s.todayOut)}</b></span></div>
+          <div class="flex justify-between"><span>Unpaid Bills / Pending G&amp;T</span><span><b class="text-red-600">${s.unpaidBills.length}</b> / <b class="text-amber-600">${s.pendingGT.length} (${fmt(s.pendingGTSum)})</b></span></div>
+        </div>
+        <textarea class="inp text-[11px] leading-relaxed mb-2 font-mono" rows="7" readonly>${esc(s.text)}</textarea>
+        <input id="sumWaPhone" class="inp mb-2" type="tel" placeholder="WhatsApp no. (optional)" value="${esc(state.defaultWaPhone || '')}" />
+        <input id="sumEmail" class="inp mb-3" type="email" placeholder="Email address (optional)" value="${esc(state.defaultEmail || '')}" />
+        <div class="grid grid-cols-2 gap-2 mb-2">
+          <button class="btn-pri" id="sumSendWa">WhatsApp</button>
+          <button class="btn-soft py-2.5" id="sumSendMail">Email</button>
+        </div>
+        <button class="w-full py-1.5 text-xs font-semibold text-gray-500" onclick="closeModal()">Close</button>
+      `);
+      $('sumTimeInp').onchange = () => {
+        const newTime = $('sumTimeInp').value || '21:00';
+        state.summaryTime = newTime;
+        state.lastSummaryDate = '';
+        save();
         render();
-        toast('PIN Lock Enabled');
+        toast(`Summary time set to ${formatSummaryTimeLabel(newTime)}`);
+        openDaily9PMSummary(false);
       };
-      if (hasPin && $('setPinRemove')) {
-        $('setPinRemove').onclick = () => {
-          state.pin = '';
-          state.unlocked = true;
-          $('modalbg').classList.remove('on');
-          buzz();
-          render();
-          toast('PIN Lock Removed');
-        };
-      }
-      $('setPinCancel').onclick = () => $('modalbg').classList.remove('on');
+      $('sumSendWa').onclick = () => {
+        const raw = $('sumWaPhone').value.replace(/\D/g, '');
+        state.defaultWaPhone = raw;
+        save();
+        const phone = raw.length === 10 ? `91${raw}` : raw;
+        window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(s.text)}` : `https://wa.me/?text=${encodeURIComponent(s.text)}`, '_blank');
+        toast('Opening WhatsApp...');
+      };
+      $('sumSendMail').onclick = () => {
+        const mail = $('sumEmail').value.trim();
+        state.defaultEmail = mail;
+        save();
+        const subject = encodeURIComponent(`Money Flow — ${formatSummaryTimeLabel(state.summaryTime)} Full Daily Report`);
+        const body = encodeURIComponent(s.text);
+        window.open(`mailto:${encodeURIComponent(mail)}?subject=${subject}&body=${body}`, '_blank');
+        toast('Opening Email app...');
+      };
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const s = JSON.parse(raw);
-        if (Array.isArray(s.flows)) state.flows = s.flows;
-        if (Array.isArray(s.txns)) state.txns = s.txns;
-        if (Array.isArray(s.bills)) state.bills = s.bills;
-        if (typeof s.nid === 'number') state.nid = s.nid;
-        if (s.cmap) cmap = s.cmap;
-        if (Array.isArray(s.feed)) feed = s.feed;
-        if (typeof s.lang === 'string') state.lang = s.lang;
-        state.privacy = !!s.privacy;
-        state.speakOn = !!s.speakOn;
-      } catch (e) {}
-    }
-
-    function safeToSpend() {
-      const total = state.flows.reduce((a, f) => a + Math.max(bal(f.id), 0), 0);
+    function checkAuto9PMSummary() {
+      if (state.pin && !state.unlocked) return;
       const now = new Date();
-      const daysLeft = Math.max(1, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1);
-      return total / daysLeft;
-    }
-
-    function getStreak() {
-      if (!state.txns.length) return 0;
-      const days = new Set(state.txns.map(t => new Date(t.time).toDateString()));
-      let count = 0;
-      const d = new Date();
-      while (days.has(d.toDateString())) { count++; d.setDate(d.getDate() - 1); }
-      return count;
-    }
-
-    function weeklyInsight(range = state.insightRange || 'week') {
-      const ms = {
-        hour: 3600000,
-        week: 7 * 86400000,
-        month: 30 * 86400000,
-        year: 365 * 86400000
-      }[range] || 7 * 86400000;
-      const since = Date.now() - ms;
-      const map = {};
-      state.txns.filter(t => !t.income && t.time >= since).forEach(t => {
-        const k = (t.note || tr('expenseLbl')).trim();
-        map[k] = (map[k] || 0) + t.amount;
-      });
-      const top = Object.entries(map).sort((a, b) => b[1] - a[1])[0];
-      return top ? { name: top[0], amount: top[1] } : null;
-    }
-
-    function buildDonutChart(title, isIncome, range) {
-      const ms = {
-        hour: 3600000,
-        week: 7 * 86400000,
-        month: 30 * 86400000,
-        year: 365 * 86400000
-      }[range] || 7 * 86400000;
-      const since = Date.now() - ms;
-      const totals = {};
-      state.txns.filter(t => t.income === isIncome && t.time >= since).forEach(t => {
-        totals[t.flowId] = (totals[t.flowId] || 0) + t.amount;
-      });
-      const items = Object.entries(totals)
-        .map(([fid, amount]) => {
-          const f = state.flows.find(x => x.id === +fid);
-          return f ? { f, amount } : null;
-        })
-        .filter(Boolean)
-        .sort((a, b) => b.amount - a.amount);
-
-      const grandTotal = items.reduce((a, x) => a + x.amount, 0);
-      if (!grandTotal) {
-        return `<div style="padding-top:10px;border-top:1px solid var(--bd)">
-          <div class="top"><span class="sub" style="font-weight:600">${esc(title)}</span><span class="sub">${tr('nothingYet')}</span></div>
-        </div>`;
+      const todayKey = periodKey('daily', now);
+      const [targetH, targetM] = (state.summaryTime || '21:00').split(':').map(n => parseInt(n, 10) || 0);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const targetMins = targetH * 60 + targetM;
+      if (nowMins >= targetMins && state.lastSummaryDate !== todayKey) {
+        if (!$('modalbg').classList.contains('on')) {
+          openDaily9PMSummary(true);
+        }
       }
+    }
 
-      const r = 24, c = 2 * Math.PI * r;
-      let offset = 0;
-      const circles = items.map(it => {
-        const frac = it.amount / grandTotal;
-        const dash = frac * c;
-        const svgEl = `<circle cx="32" cy="32" r="${r}" fill="none" stroke="${col(it.f)[0]}" stroke-width="10" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}"/>`;
-        offset += dash;
-        return svgEl;
-      }).join('');
+    // Share helpers
+    function buildShareMessage(scope) {
+      const lines = ['*Money Flow Report*', nowClock(), ''];
+      if (scope === 'all' || scope === 'bills') {
+        lines.push(`*Reminder Bills (${state.bills.length})*`);
+        if (!state.bills.length) lines.push('No reminder bills.');
+        state.bills.forEach(b => {
+          const st = isBillPaid(b) ? `Paid (${b.paidDate || 'Current'})` : 'Unpaid';
+          lines.push(`- ${b.name}: ${fmt(b.amount)} [${(b.freq || 'monthly').toUpperCase()}] - ${st}`);
+        });
+        lines.push('');
+      }
+      if (scope === 'all' || scope === 'gt') {
+        lines.push(`*Given & Taken (${state.givenTaken.length})*`);
+        if (!state.givenTaken.length) lines.push('No entries.');
+        state.givenTaken.forEach(g => {
+          lines.push(`- ${g.name}: ${fmt(g.amount)}${g.reason ? ` (${g.reason})` : ''} - ${g.taken ? 'Taken' : 'Untaken'}`);
+        });
+        lines.push('');
+      }
+      if (scope === 'all') {
+        lines.push(`*Total Balance:* ${fmt(totalBal())}`);
+        state.flows.forEach(f => lines.push(`- ${f.name}: ${fmt(bal(f.id))}`));
+      }
+      return lines.join('\n');
+    }
 
-      const legend = items.map(it => {
-        const pct = Math.round(it.amount / grandTotal * 100);
-        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px">
-          <span style="display:flex;align-items:center;gap:6px;min-width:0"><span class="dot" style="background:${col(it.f)[0]};flex:none"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(trFlowName(it.f.name))}</span></span>
-          <span style="display:flex;align-items:center;gap:6px;flex:none"><b class="${isIncome ? 'in' : 'out'}${state.privacy ? ' privacy-blur' : ''}">${fmtAmt(it.amount)}</b><span class="sub">${pct}%</span></span>
-        </div>`;
-      }).join('');
-
-      return `<div style="padding-top:10px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:8px">
-        <div class="top">
-          <span class="sub" style="font-weight:600">${esc(title)}</span>
-          <b class="${isIncome ? 'in' : 'out'}${state.privacy ? ' privacy-blur' : ''}">${fmtAmt(grandTotal)}</b>
+    function promptShareMenu() {
+      openModal(`
+        <h3 class="text-base font-bold text-gray-900">Share Report</h3>
+        <p class="text-xs text-gray-500 mt-1 mb-4">Choose where you want to send your backup:</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button class="btn-pri w-full" id="shChWa">WhatsApp</button>
+          <button class="btn-soft w-full py-2.5" id="shChSms">Message / SMS</button>
+          <button class="w-full py-2 text-xs font-semibold text-gray-500 mt-1" id="shClose">Cancel</button>
         </div>
-        <div style="display:flex;align-items:center;gap:14px">
-          <svg width="64" height="64" viewBox="0 0 64 64" style="transform:rotate(-90deg);flex:none">
-            <circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--bd)" stroke-width="10"/>
-            ${circles}
-          </svg>
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">${legend}</div>
+      `);
+      $('shChWa').onclick = () => promptShareDetails('wa');
+      $('shChSms').onclick = () => promptShareDetails('sms');
+      $('shClose').onclick = closeModal;
+    }
+
+    function promptShareDetails(channel) {
+      const label = channel === 'wa' ? 'WhatsApp' : 'SMS / Message';
+      openModal(`
+        <h3 class="text-base font-bold text-gray-900">Share via ${label}</h3>
+        <p class="text-xs text-gray-500 mt-1 mb-3">Select report and optional phone number:</p>
+        <input id="shPhone" class="inp mb-2" type="tel" placeholder="Phone no. (e.g. 9876543210)" />
+        <select id="shScope" class="inp mb-4">
+          <option value="all">Backup All (Flows + Bills + Given/Taken)</option>
+          <option value="bills">Reminder Bill Details</option>
+          <option value="gt">Given &amp; Taken Details</option>
+        </select>
+        <div class="flex gap-2">
+          <button class="btn-soft flex-1 py-2.5" onclick="promptShareMenu()">Back</button>
+          <button class="btn-pri flex-1" id="shSendBtn">Send</button>
         </div>
-      </div>`;
-    }
-
-    let voices = [];
-    if ('speechSynthesis' in window) {
-      voices = window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = () => { voices = window.speechSynthesis.getVoices(); };
-    }
-    function speakFeedback(text) {
-      if (!state.speakOn || !('speechSynthesis' in window) || !text) return;
-      try {
-        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-          window.speechSynthesis.cancel();
+      `);
+      $('shSendBtn').onclick = () => {
+        const msg = buildShareMessage($('shScope').value);
+        const raw = $('shPhone') ? $('shPhone').value.replace(/\D/g, '') : '';
+        const phone = raw.length === 10 ? `91${raw}` : raw;
+        if (channel === 'wa') {
+          closeModal();
+          window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+          toast('Opening WhatsApp...');
+        } else {
+          const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+          const sep = isIOS ? '&' : '?';
+          const smsUrl = phone ? `sms:${phone}${sep}body=${encodeURIComponent(msg)}` : `sms:${sep}body=${encodeURIComponent(msg)}`;
+          openModal(`
+            <h3 class="text-base font-bold text-gray-900">Ready to Send SMS</h3>
+            <p class="text-xs text-gray-500 mt-1 mb-2">Tap <b>Open SMS App</b> on your phone, or tap <b>Copy</b> to paste it into your Messages app:</p>
+            <textarea id="smsPreviewText" class="inp text-xs mb-3" rows="6" readonly>${esc(msg)}</textarea>
+            <div class="flex gap-2 mb-2">
+              <button class="btn-pri flex-1" id="openSmsBtn">Open SMS App</button>
+              <button class="btn-soft flex-1 py-2.5" id="copySmsBtn">Copy</button>
+            </div>
+            <button class="w-full py-1.5 text-xs font-semibold text-gray-500" onclick="closeModal()">Close</button>
+          `);
+          $('openSmsBtn').onclick = () => {
+            try {
+              window.open(smsUrl, '_blank');
+            } catch (e) {
+              window.location.href = smsUrl;
+            }
+          };
+          $('copySmsBtn').onclick = () => {
+            const ta = $('smsPreviewText');
+            ta.select();
+            try {
+              document.execCommand('copy');
+              toast('Message copied!');
+            } catch (e) {
+              toast('Select & copy the text above');
+            }
+          };
         }
-        window.speechSynthesis.resume();
-        const target = state.lang === 'ta-en' ? 'ta-IN' : (state.lang || 'en-IN');
-        const prefix = target.split('-')[0].toLowerCase();
-        const all = window.speechSynthesis.getVoices().length ? window.speechSynthesis.getVoices() : voices;
-        const match = all.find(v => v.lang && v.lang.toLowerCase() === target.toLowerCase()) ||
-                      all.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
-        if (!match && prefix !== 'en') {
-          toast(tr('noVoiceToast')(target) + ' Add it in Device Settings → Speech / TTS.');
-          return;
-        }
-        const u = new SpeechSynthesisUtterance(String(text).replace(/₹/g, ' '));
-        u.lang = match ? match.lang : target;
-        if (match) u.voice = match;
-        setTimeout(() => {
-          try { window.speechSynthesis.speak(u); } catch (e) {}
-        }, 60);
-      } catch (e) {}
+      };
     }
 
-    const INC = new Set(['credit','credited','received','receive','got','deposit','deposited','income','earned','add','added','send','sent','gave','give']);
-    const EXP = new Set(['expense','expenses','spent','spend','spending','paid','pay','bought','buy','debit','debited','cost','deduct','deducted','minus','withdraw']);
-    const BAL = new Set(['balance','remaining','left','total','overall']);
-    const FILL = new Set(['rupees','rupee','rs','inr','the','of','from','to','a','an','for','my','on','in','flow','amount','and','is','me','show','what','how','much','do','i','have','please']);
-    const AR = /\d[\d,]*(?:\.\d+)?/;
-
-    function parse(raw) {
-      const t = raw.toLowerCase().trim();
-      const m = t.match(AR);
-      const amt = m ? parseFloat(m[0].replace(/,/g, '')) : null;
-      const tokens = t.replace(new RegExp(AR, 'g'), ' ').split(/[^a-z]+/).filter(Boolean);
-      if (amt === null && (tokens.some(x => BAL.has(x)) || t.includes('இருப்பு') || t.includes('బ్యాలెన్స్') || t.includes('बैलेंस'))) {
-        const n = tokens.filter(x => !BAL.has(x) && !FILL.has(x)).join(' ');
-        return { k: 'balance', name: n || null };
-      }
-      if (!amt || amt <= 0) {
-        if (tokens.some(x => EXP.has(x)) || t.includes('செலவு') || t.includes('ఖర్చు') || t.includes('खर्च')) {
-          const note = tokens.filter(x => !EXP.has(x) && !FILL.has(x) && !BAL.has(x)).join(' ');
-          return { k: 'quickAmount', note: note || tr('expenseLbl') };
-        }
-        return { k: 'unknown', reason: tr('placeholder') };
-      }
-      if (tokens.some(x => EXP.has(x)) || t.includes('செலவு') || t.includes('ఖర్చు') || t.includes('खर्च')) {
-        const fi = tokens.indexOf('from');
-        const before = fi >= 0 ? tokens.slice(0, fi) : tokens;
-        const after = fi >= 0 ? tokens.slice(fi + 1) : [];
-        const note = before.filter(x => !EXP.has(x) && !FILL.has(x) && !BAL.has(x)).join(' ');
-        const flow = after.filter(x => !FILL.has(x) && !BAL.has(x)).join(' ');
-        return { k: 'expense', amount: amt, note, flow: flow || null };
-      }
-      const nw = tokens.filter(x => !INC.has(x) && !FILL.has(x) && !BAL.has(x));
-      if (!nw.length) return { k: 'unknown', reason: tr('placeholder') };
-      return { k: 'income', name: nw.map(w => w[0].toUpperCase() + w.slice(1)).join(' '), amount: amt };
+    // PIN Setup / Lock
+    function promptPinSetup() {
+      openModal(`
+        <h3 class="text-base font-bold text-gray-900">App Lock PIN</h3>
+        <p class="text-xs text-gray-500 mt-1 mb-3">${state.pin ? 'Enter a new 4-digit PIN or clear it.' : 'Set a 4-digit PIN to lock Money Flow.'}</p>
+        <input id="pinInp" class="inp mb-3 text-center tracking-widest font-bold" type="password" maxlength="6" placeholder="4-digit PIN" />
+        <div class="flex gap-2">
+          ${state.pin ? '<button class="btn-soft flex-1 py-2.5" id="pinClear">Remove PIN</button>' : ''}
+          <button class="btn-pri flex-1" id="pinSave">Save PIN</button>
+        </div>
+        <button class="w-full py-2 text-xs text-gray-500 mt-2" onclick="closeModal()">Cancel</button>
+      `);
+      if ($('pinClear')) $('pinClear').onclick = () => { state.pin = ''; save(); closeModal(); render(); toast('PIN removed'); };
+      $('pinSave').onclick = () => {
+        const v = $('pinInp').value.trim();
+        if (v.length < 4) return toast('Enter at least 4 digits');
+        state.pin = v;
+        state.unlocked = true;
+        save(); closeModal(); render(); toast('PIN lock enabled');
+      };
     }
 
-    const findFlow = n =>
-      state.flows.find(f => f.name.toLowerCase() === n.toLowerCase()) ||
-      state.flows.find(f => f.name.toLowerCase().includes(n.toLowerCase())) ||
-      state.flows.find(f => n.toLowerCase().includes(f.name.toLowerCase()));
-
-    const addTx = (flowId, income, amount, note) =>
-      state.txns.unshift({ id: state.nid++, flowId, income, amount, note, time: Date.now() });
-
-    function deduct(f, amount, note) {
-      const b = bal(f.id);
-      const fn = trFlowName(f.name);
-      if (amount > b) {
-        state.message = state.spoken = spk().low(fn, fmt(b));
+    // Credit Flow Choice popup
+    function promptCreditChoice(name, amt, note) {
+      if (!state.flows.length) {
+        const f = { id: uid('f'), name, color: 0 };
+        state.flows.push(f);
+        state.txns.unshift({ id: uid('t'), flowId: f.id, income: true, amount: amt, note, time: Date.now() });
+        save(); render(); toast(`Created ${name} & credited ${fmt(amt)}`);
         return;
       }
-      addTx(f.id, false, amount, note);
-      state.message = state.spoken = spk().deduct(fn, fmt(amount), fmt(b - amount), note);
-    }
-
-    function promptQuickAmount(note) {
-      const amounts = [10, 20, 50, 100, 500];
-      showModal(note, 'Select an amount:', [
-        ...amounts.map(a => ({ label: `₹${a}`, cls: 'pri', fn: () => run(`${note} expense ${a}`) })),
-        { label: tr('cancel'), fn: () => {} }
-      ]);
-    }
-
-    function promptPickFlow(amount, note) {
-      showModal(`${fmt(amount)}${note ? ' (' + note + ')' : ''}`, spk().ask, [
-        ...state.flows.map(f => ({
-          label: `${trFlowName(f.name)} · ${fmtAmt(bal(f.id))}`,
-          cls: 'pri',
-          fn: () => {
-            state.pending = null;
-            deduct(f, amount, note);
-            feed.push({ u: trFlowName(f.name) }, { a: state.message });
-            render();
-            speakFeedback(state.spoken || state.message);
-          }
-        })),
-        { label: tr('cancel'), fn: () => { state.pending = null; render(); } }
-      ]);
-    }
-
-    function promptRenameFlow(flowId) {
-      const f = state.flows.find(x => x.id === flowId);
-      if (!f) return;
-      $('modal').innerHTML = `
-        <h3>Rename Flow</h3>
-        <input id="rfName" type="text" value="${esc(f.name)}" placeholder="Flow name" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit;font-size:14px">
-        <div class="actions">
-          <button class="chip pri" id="rfSave">Save</button>
-          <button class="chip" id="rfCancel">${tr('cancel')}</button>
+      openModal(`
+        <h3 class="text-base font-bold text-gray-900">Credit ${fmt(amt)}</h3>
+        <p class="text-xs text-gray-500 mt-1 mb-3">Create a new flow named <b>${esc(name)}</b> or credit under an existing flow?</p>
+        <button class="btn-pri w-full mb-2" id="crNew">+ Create new flow "${esc(name)}"</button>
+        <div class="text-[11px] font-semibold text-gray-400 uppercase mt-2 mb-1">Or credit existing flow:</div>
+        <div class="space-y-1.5 max-h-40 overflow-y-auto mb-3">
+          ${state.flows.map(f => `<button class="btn-soft w-full text-left py-2 px-3 flex justify-between" data-crflow="${f.id}"><span>${esc(f.name)}</span><span>${fmt(bal(f.id))}</span></button>`).join('')}
         </div>
-      `;
-      $('modalbg').classList.add('on');
-      $('rfName').focus();
-      $('rfSave').onclick = () => {
-        const nm = $('rfName').value.trim();
-        if (!nm) return;
-        const dup = state.flows.find(x => x.id !== f.id && x.name.toLowerCase() === nm.toLowerCase());
-        $('modalbg').classList.remove('on');
-        if (dup) {
-          state.txns.forEach(t => { if (t.flowId === f.id) t.flowId = dup.id; });
-          state.flows = state.flows.filter(x => x.id !== f.id);
-          state.openId = dup.id;
-          toast(`Merged into ${dup.name}`);
-        } else {
-          f.name = nm;
-          toast('Flow renamed');
-        }
-        render();
+        <button class="w-full py-1.5 text-xs text-gray-500" onclick="closeModal()">Cancel</button>
+      `);
+      $('crNew').onclick = () => {
+        const f = { id: uid('f'), name, color: state.flows.length % COLORS.length };
+        state.flows.push(f);
+        state.txns.unshift({ id: uid('t'), flowId: f.id, income: true, amount: amt, note: note || name, time: Date.now() });
+        save(); closeModal(); render(); toast(`Created ${name} & credited`);
       };
-      $('rfCancel').onclick = () => $('modalbg').classList.remove('on');
+      $('modal').querySelectorAll('[data-crflow]').forEach(btn => {
+        btn.onclick = () => {
+          const fid = btn.dataset.crflow;
+          state.txns.unshift({ id: uid('t'), flowId: fid, income: true, amount: amt, note: note || name, time: Date.now() });
+          save(); closeModal(); render(); toast('Credited under existing flow');
+        };
+      });
     }
 
-    function promptEditTx(txId) {
-      const t = state.txns.find(x => x.id === txId);
-      if (!t) return;
-      const flowOpts = state.flows.map(x => `<option value="${x.id}"${x.id === t.flowId ? ' selected' : ''}>${esc(trFlowName(x.name))}</option>`).join('');
-      $('modal').innerHTML = `<h3>Edit Transaction</h3>
-        <div class="chips" style="margin:2px 0">
-          <button type="button" class="chip${t.income ? ' pri' : ''}" id="edTypeIn">${tr('creditLbl')}</button>
-          <button type="button" class="chip${!t.income ? ' pri' : ''}" id="edTypeOut">${tr('expenseLbl')}</button>
-        </div>
-        <input id="edAmt" type="number" step="any" value="${t.amount}" placeholder="Amount">
-        <input id="edNote" type="text" value="${esc(t.note || '')}" placeholder="Note / name">
-        <select id="edFlow">${flowOpts}</select>
-        <div class="actions">
-          <button class="chip pri" id="edSave">Save</button>
-          <button class="chip" id="edDel" style="color:var(--out)">Delete</button>
-          <button class="chip" id="edCancel">${tr('cancel')}</button>
-        </div>`;
-      $('modalbg').classList.add('on');
-      let isInc = t.income;
-      $('edTypeIn').onclick = () => { isInc = true; $('edTypeIn').classList.add('pri'); $('edTypeOut').classList.remove('pri'); };
-      $('edTypeOut').onclick = () => { isInc = false; $('edTypeOut').classList.add('pri'); $('edTypeIn').classList.remove('pri'); };
-      $('edSave').onclick = () => {
-        const amt = parseFloat($('edAmt').value);
-        if (!amt || amt <= 0) { toast('Enter a valid amount'); return; }
-        t.income = isInc;
-        t.amount = amt;
-        t.note = $('edNote').value.trim();
-        t.flowId = +$('edFlow').value;
-        $('modalbg').classList.remove('on');
-        buzz();
-        render();
-        toast('Updated');
-      };
-      $('edDel').onclick = () => { $('modalbg').classList.remove('on'); deleteTx(txId); };
-      $('edCancel').onclick = () => { $('modalbg').classList.remove('on'); };
-    }
-
-    function buzz() {
-      try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
-    }
-
-    function promptRenameFlow(flowId) {
-      const f = state.flows.find(x => x.id === flowId);
-      if (!f) return;
-      $('modal').innerHTML = `<h3>Rename Flow</h3>
-        <input id="rnName" type="text" value="${esc(f.name)}" placeholder="Flow name">
-        <div class="actions">
-          <button class="chip pri" id="rnSave">Save</button>
-          <button class="chip" id="rnCancel">${tr('cancel')}</button>
-        </div>`;
-      $('modalbg').classList.add('on');
-      $('rnName').focus();
-      $('rnSave').onclick = () => {
-        const name = $('rnName').value.trim();
-        if (!name) return;
-        const existing = state.flows.find(x => x.id !== f.id && x.name.toLowerCase() === name.toLowerCase());
+    // Simple voice/text command parser
+    function runCommand(raw) {
+      const text = raw.trim();
+      if (!text) return;
+      const amtMatch = text.match(/(\d+(?:\.\d+)?)/);
+      const amt = amtMatch ? parseFloat(amtMatch[1]) : 0;
+      if (!amt) return toast('Include an amount (e.g. "credit bonus 5000")');
+      const lower = text.toLowerCase();
+      const nameClean = text.replace(/credit|income|add|expense|debit|spend|deduct|\d+(?:\.\d+)?/gi, '').trim() || 'Entry';
+      if (/(credit|income|salary|received)/i.test(lower)) {
+        const existing = state.flows.find(f => f.name.toLowerCase() === nameClean.toLowerCase());
         if (existing) {
-          state.txns.forEach(t => { if (t.flowId === f.id) t.flowId = existing.id; });
-          state.flows = state.flows.filter(x => x.id !== f.id);
-          state.openId = existing.id;
-          toast(`Merged into ${existing.name}`);
+          state.txns.unshift({ id: uid('t'), flowId: existing.id, income: true, amount: amt, note: nameClean, time: Date.now() });
+          save(); render(); toast(`Credited ${fmt(amt)} to ${existing.name}`);
+          speak(`Credited ${amt} to ${existing.name}`);
         } else {
-          f.name = name;
-          toast('Flow renamed');
+          promptCreditChoice(nameClean, amt, nameClean);
         }
-        buzz();
-        $('modalbg').classList.remove('on');
-        render();
-      };
-      $('rnCancel').onclick = () => { $('modalbg').classList.remove('on'); };
+      } else {
+        if (!state.flows.length) return toast('Create a flow first');
+        openModal(`
+          <h3 class="text-base font-bold text-gray-900">Deduct ${fmt(amt)}</h3>
+          <p class="text-xs text-gray-500 mt-1 mb-3">Which flow for <b>${esc(nameClean)}</b>?</p>
+          <div class="space-y-1.5 mb-3">
+            ${state.flows.map(f => `<button class="btn-soft w-full text-left py-2 px-3 flex justify-between" data-dflow="${f.id}"><span>${esc(f.name)}</span><span>${fmt(bal(f.id))}</span></button>`).join('')}
+          </div>
+          <button class="w-full py-1.5 text-xs text-gray-500" onclick="closeModal()">Cancel</button>
+        `);
+        $('modal').querySelectorAll('[data-dflow]').forEach(btn => {
+          btn.onclick = () => {
+            state.txns.unshift({ id: uid('t'), flowId: btn.dataset.dflow, income: false, amount: amt, note: nameClean, time: Date.now() });
+            save(); closeModal(); render(); toast(`Saved ${fmt(amt)} expense`);
+            speak(`Saved ${amt} expense`);
+          };
+        });
+      }
     }
 
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast('Voice not supported here — type below!');
+      try {
+        const rec = new SR();
+        rec.lang = 'en-IN';
+        toast('Listening...');
+        rec.onresult = e => runCommand(e.results[0][0].transcript);
+        rec.onerror = () => toast('Could not hear, try again');
+        rec.start();
+      } catch (e) {
+        toast('Mic unavailable');
+      }
+    }
+
+    // Reminder Bills actions
+    function editBill(id) {
+      const b = state.bills.find(x => x.id === id);
+      if (!b) return;
+      const paid = isBillPaid(b);
+      openModal(`
+        <h3 class="text-base font-bold text-gray-900 mb-3">Edit Reminder Bill</h3>
+        <label class="text-[11px] font-semibold text-gray-500">Bill Name</label>
+        <input id="ebName" class="inp mb-2" value="${esc(b.name)}" />
+        <div class="grid grid-cols-2 gap-2 mb-2">
+          <div>
+            <label class="text-[11px] font-semibold text-gray-500">Amount (₹)</label>
+            <input id="ebAmt" class="inp" type="number" value="${b.amount}" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-gray-500">Frequency</label>
+            <select id="ebFreq" class="inp">
+              ${['daily','weekly','monthly','yearly'].map(fr => `<option value="${fr}" ${(b.freq||'monthly')===fr?'selected':''}>${fr[0].toUpperCase()+fr.slice(1)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <label class="text-[11px] font-semibold text-gray-500">Paid Date (Month / Day / Year)</label>
+        <input id="ebDate" class="inp mb-2" type="date" value="${b.paidDate || new Date().toISOString().slice(0,10)}" />
+        <label class="flex items-center gap-2 text-xs font-semibold mb-4 mt-1 cursor-pointer">
+          <input id="ebPaid" type="checkbox" ${paid ? 'checked' : ''} /> Mark as Paid for this period
+        </label>
+        <div class="flex gap-2">
+          <button class="btn-soft flex-1 py-2.5" onclick="closeModal()">Cancel</button>
+          <button class="btn-pri flex-1" id="ebSave">Save</button>
+        </div>
+      `);
+      $('ebSave').onclick = () => {
+        b.name = $('ebName').value.trim() || b.name;
+        b.amount = parseFloat($('ebAmt').value) || b.amount;
+        b.freq = $('ebFreq').value;
+        const dVal = $('ebDate').value;
+        if ($('ebPaid').checked && dVal) {
+          b.paidDate = dVal;
+          b.paidKey = periodKey(b.freq, new Date(dVal + 'T12:00:00'));
+        } else {
+          b.paidDate = '';
+          b.paidKey = '';
+        }
+        save(); closeModal(); render(); toast('Bill updated');
+      };
+    }
+
+    function payBill(id) {
+      const b = state.bills.find(x => x.id === id);
+      if (!b) return;
+      if (isBillPaid(b)) {
+        b.paidKey = ''; b.paidDate = '';
+        save(); render(); toast('Marked Unpaid');
+        return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      b.paidDate = today;
+      b.paidKey = periodKey(b.freq || 'monthly', new Date());
+      save(); render(); toast(`${b.name} marked Paid`);
+    }
+
+    // Export & Import CSV
     function exportCSV() {
-      if (!state.txns.length) { toast('No transactions to export'); return; }
-      const rows = [['Date', 'Flow', 'Type', 'Amount', 'Note']];
+      const rows = [['Flow', 'Type', 'Amount', 'Note', 'Date']];
       state.txns.forEach(t => {
         const f = state.flows.find(x => x.id === t.flowId);
         rows.push([
-          new Date(t.time).toISOString(),
-          f ? f.name : '',
+          `"${(f ? f.name : 'General').replace(/"/g, '""')}"`,
           t.income ? 'Credit' : 'Expense',
           t.amount,
-          String(t.note || '').replace(/"/g, '""')
+          `"${(t.note || '').replace(/"/g, '""')}"`,
+          `"${new Date(t.time).toISOString()}"`
         ]);
       });
-      const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'voice-expense-export.csv';
+      a.href = URL.createObjectURL(blob);
+      a.download = 'money-flow-backup.csv';
       a.click();
-      buzz();
       toast('CSV exported');
     }
 
-    function loadSampleData() {
-      const now = Date.now();
-      state.flows = [{ id: 1, name: 'Salary' }, { id: 2, name: 'Brother' }, { id: 3, name: 'Food' }];
-      state.txns = [
-        { id: 101, flowId: 1, income: true, amount: 50000, note: 'Salary credit', time: now - 86400000 * 5 },
-        { id: 102, flowId: 3, income: true, amount: 5000, note: 'Monthly food', time: now - 86400000 * 4 },
-        { id: 103, flowId: 3, income: false, amount: 450, note: 'Groceries', time: now - 86400000 * 2 },
-        { id: 104, flowId: 1, income: false, amount: 1200, note: 'Electricity bill', time: now - 86400000 },
-        { id: 105, flowId: 2, income: true, amount: 2000, note: 'Sent to brother', time: now - 3600000 * 6 },
-        { id: 106, flowId: 3, income: false, amount: 20, note: 'Tea', time: now - 1800000 }
-      ];
-      state.nid = 200;
-      buzz();
-      render();
-      toast('Sample data loaded');
-    }
-
-    function miniDonutSvg() {
-      const data = state.flows.map(f => ({
-        name: trFlowName(f.name),
-        val: sum(f.id, false),
-        color: col(f)[0]
-      })).filter(d => d.val > 0);
-      const total = data.reduce((a, d) => a + d.val, 0);
-      if (!total) return '';
-      let acc = 0;
-      const r = 24, c = 2 * Math.PI * r;
-      const segs = data.map(d => {
-        const dash = (d.val / total) * c;
-        const el = `<circle r="${r}" cx="32" cy="32" fill="none" stroke="${d.color}" stroke-width="10" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-acc}" />`;
-        acc += dash;
-        return el;
-      }).join('');
-      const legend = data.slice(0, 3).map(d => `<div><span><span class="dot" style="background:${d.color};margin-right:5px"></span>${esc(d.name)}</span><b class="${state.privacy ? 'privacy-blur' : ''}">${Math.round(d.val / total * 100)}%</b></div>`).join('');
-      return `<div class="donut-wrap"><svg width="64" height="64" viewBox="0 0 64 64" style="transform:rotate(-90deg);flex:none">${segs}</svg><div class="donut-legend">${legend}</div></div>`;
-    }
-
-    function handle(text) {
-      text = text.trim();
-      if (!text) return;
-      if (/^(undo|cancel last)$/i.test(text)) {
-        if (lastDeleted) { undoDelete(); state.message = state.spoken = 'Last action undone.'; return; }
-        if (state.txns.length) {
-          const last = state.txns.shift();
-          buzz();
-          state.message = state.spoken = `Undid ${last.note || (last.income ? tr('creditLbl') : tr('expenseLbl'))} (${fmt(last.amount)}).`;
-          return;
-        }
-        state.message = state.spoken = 'Nothing to undo.';
-        return;
-      }
-      if (state.pending) {
-        const lower = text.toLowerCase();
-        if (lower.includes('cancel')) {
-          state.pending = null;
-          state.message = state.spoken = tr('cancel');
-          return;
-        }
-        const f = state.flows.find(x => lower.includes(x.name.toLowerCase()));
-        if (f) {
-          const p = state.pending;
-          state.pending = null;
-          deduct(f, p.amount, p.note);
-          return;
-        }
-      }
-      const c = parse(text);
-      if (c.k === 'quickAmount') {
-        promptQuickAmount(c.note);
-        state.message = state.spoken = `${c.note}?`;
-        return;
-      }
-      if (c.k === 'unknown') { state.message = state.spoken = c.reason; return; }
-      if (c.k === 'income') {
-        let f = state.flows.find(x => x.name.toLowerCase() === c.name.toLowerCase());
-        const isNew = !f;
-        if (!f) {
-          f = { id: state.nid++, name: c.name };
-          state.flows.push(f);
-          state.flows.sort((a, b) => a.name.localeCompare(b.name));
-        }
-        addTx(f.id, true, c.amount, tr('creditLbl'));
-        const fn = trFlowName(f.name);
-        state.message = state.spoken = isNew
-          ? spk().newFlow(fn, fmt(c.amount), fmt(bal(f.id)))
-          : spk().credit(fn, fmt(c.amount), fmt(bal(f.id)));
-        return;
-      }
-      if (c.k === 'expense') {
-        if (c.flow) {
-          const f = findFlow(c.flow);
-          if (!f) { state.message = state.spoken = tr('noFlowsTitle'); return; }
-          deduct(f, c.amount, c.note);
-          return;
-        }
-        if (!state.flows.length) { state.message = state.spoken = tr('placeholder'); return; }
-        if (state.flows.length === 1) { deduct(state.flows[0], c.amount, c.note); return; }
-        state.pending = { amount: c.amount, note: c.note };
-        state.message = state.spoken = spk().ask;
-        promptPickFlow(c.amount, c.note);
-        return;
-      }
-      if (c.k === 'balance') {
-        const total = state.flows.reduce((a, f) => a + bal(f.id), 0);
-        state.message = state.spoken = spk().bal(fmt(total)) + (state.flows.length ? '\n' + state.flows.map(f => `${trFlowName(f.name)}: ${fmt(bal(f.id))}`).join('\n') : '');
-      }
-    }
-
-    function showModal(title, msg, buttons) {
-      $('modal').innerHTML = `<h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="actions">${buttons.map((b, i) => `<button class="chip ${b.cls || ''}" data-mi="${i}">${esc(b.label)}</button>`).join('')}</div>`;
-      $('modalbg').classList.add('on');
-      $('modal').querySelectorAll('[data-mi]').forEach(el => {
-        el.onclick = () => {
-          $('modalbg').classList.remove('on');
-          buttons[+el.dataset.mi].fn();
-        };
-      });
-    }
-
-    function toast(msg, withUndo) {
-      const t = $('toast');
-      t.innerHTML = `<span>${esc(msg)}</span>${withUndo ? `<button id="undoBtn">${tr('undo')}</button>` : ''}`;
-      t.classList.add('on');
-      if (withUndo && $('undoBtn')) $('undoBtn').onclick = () => { undoDelete(); t.classList.remove('on'); };
-      clearTimeout(toastT);
-      toastT = setTimeout(() => t.classList.remove('on'), withUndo ? 5000 : 2800);
-    }
-
-    function undoDelete() {
-      if (!lastDeleted) return;
-      state.flows = lastDeleted.flows;
-      state.txns = lastDeleted.txns;
-      feed = lastDeleted.feed;
-      lastDeleted = null;
-      render();
-    }
-
-    function checkEmptyFlow(flowId) {
-      const f = state.flows.find(x => x.id === flowId);
-      if (!f) return;
-      if (state.txns.some(t => t.flowId === flowId)) return;
-      showModal(tr('emptyFlowTitle'), tr('emptyFlowMsg')(trFlowName(f.name)), [
-        {
-          label: tr('yesRemove'), cls: 'pri',
-          fn: () => {
-            const nameLc = f.name.toLowerCase();
-            const trLc = trFlowName(f.name).toLowerCase();
-            state.flows = state.flows.filter(x => x.id !== f.id);
-            feed = feed.filter(m => {
-              const s = (m.u || m.a || '').toLowerCase();
-              return !s.includes(nameLc) && !s.includes(trLc);
-            });
-            if (state.openId === f.id) state.openId = null;
-            render();
-            toast(tr('removed'), true);
+    $('csvInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
+        let added = 0;
+        lines.slice(1).forEach(line => {
+          const parts = line.split(',').map(s => s.replace(/^"|"$/g, '').trim());
+          if (parts.length < 3) return;
+          const [fName, type, amtStr, note, dateStr] = parts;
+          const amount = parseFloat(amtStr);
+          if (!amount) return;
+          let flow = state.flows.find(x => x.name.toLowerCase() === fName.toLowerCase());
+          if (!flow) {
+            flow = { id: uid('f'), name: fName || 'Imported', color: state.flows.length % COLORS.length };
+            state.flows.push(flow);
           }
-        },
-        { label: tr('keepEmpty'), fn: () => render() }
-      ]);
-    }
+          state.txns.unshift({
+            id: uid('t'), flowId: flow.id, income: /credit|income/i.test(type),
+            amount, note: note || '', time: Date.parse(dateStr) || Date.now()
+          });
+          added++;
+        });
+        save(); render(); toast(`Imported ${added} transaction(s)`);
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
 
-    function deleteTx(txId) {
-      const t = state.txns.find(x => x.id === txId);
-      if (!t) return;
-      const f = state.flows.find(x => x.id === t.flowId);
-      if (!f) return;
-      const snap = () => { lastDeleted = { flows: JSON.parse(JSON.stringify(state.flows)), txns: JSON.parse(JSON.stringify(state.txns)), feed: JSON.parse(JSON.stringify(feed)) }; };
-      if (t.income && (bal(f.id) - t.amount < 0)) {
-        const expSum = sum(f.id, false);
-        showModal(tr('negCreditTitle'), tr('negCreditMsg')(fmt(t.amount), trFlowName(f.name), fmt(expSum)), [
-          {
-            label: tr('editInstead'), cls: 'pri',
-            fn: () => promptEditTx(txId)
-          },
-          {
-            label: tr('delBoth'),
-            fn: () => { snap(); state.txns = state.txns.filter(x => x.flowId !== f.id); render(); toast(tr('removed'), true); checkEmptyFlow(f.id); }
-          },
-          {
-            label: tr('delOnly'),
-            fn: () => { snap(); state.txns = state.txns.filter(x => x.id !== txId); render(); toast(tr('removed'), true); checkEmptyFlow(f.id); }
-          },
-          { label: tr('cancel'), fn: () => {} }
-        ]);
+    // Main Render
+    function render() {
+      if (state.pin && !state.unlocked) {
+        $('phone').innerHTML = `
+          <div class="min-h-screen flex items-center justify-center p-6">
+            <div class="card w-full max-w-xs text-center">
+              <div class="text-3xl mb-2">🔒</div>
+              <h2 class="text-xl font-extrabold text-purple-900">Money Flow</h2>
+              <p class="text-xs text-gray-500 mt-1 mb-4">Enter your PIN to unlock</p>
+              <input id="unlockPin" type="password" class="inp text-center tracking-widest font-bold mb-3" placeholder="••••" />
+              <button class="btn-pri w-full" id="unlockBtn">Unlock</button>
+            </div>
+          </div>`;
+        $('unlockBtn').onclick = () => {
+          if ($('unlockPin').value === state.pin) {
+            state.unlocked = true; render(); checkUnpaidBillsPopup();
+          } else toast('Wrong PIN');
+        };
         return;
       }
-      snap();
-      state.txns = state.txns.filter(x => x.id !== txId);
-      render();
-      toast(tr('removed'), true);
-      checkEmptyFlow(f.id);
-    }
 
-    function txRow(t, withFlow) {
-      const f = state.flows.find(x => x.id === t.flowId);
-      return `<div class="tx" data-a="editTx" data-id="${t.id}"><div class="ico ${t.income ? 'i' : 'o'}">${t.income ? up : down}</div><div class="t">${esc(t.note || (t.income ? tr('creditLbl') : tr('expenseLbl')))}<small>${withFlow && f ? `<span class="dot" style="background:${col(f)[0]}"></span>${esc(trFlowName(f.name))} · ` : ''}${when(t.time)}</small></div><b class="${t.income ? 'in' : 'out'}${state.privacy ? ' privacy-blur' : ''}">${t.income ? '+' : '-'}${fmtAmt(t.amount)}</b><button class="del-btn" data-a="del" data-id="${t.id}" aria-label="Delete">${trash}</button></div>`;
-    }
+      const filteredBills = state.bills.filter(b => state.billFilter === 'all' || (b.freq || 'monthly') === state.billFilter);
+      const filteredGT = state.givenTaken.filter(g => state.gtFilter === 'all' || (state.gtFilter === 'taken' ? g.taken : !g.taken));
 
-    function render() {
-      const total = state.flows.reduce((a, f) => a + bal(f.id), 0);
-      const maxPos = state.flows.reduce((a, f) => a + Math.max(bal(f.id), 0), 0) || 1;
-      const streak = getStreak();
-      const langSelect = `<select class="lang-sel" data-a="lang" aria-label="Language">
-        <option value="en-IN"${state.lang === 'en-IN' ? ' selected' : ''}>English</option>
-        <option value="ta-en"${state.lang === 'ta-en' ? ' selected' : ''}>Tanglish</option>
-        <option value="ta-IN"${state.lang === 'ta-IN' ? ' selected' : ''}>தமிழ்</option>
-        <option value="hi-IN"${state.lang === 'hi-IN' ? ' selected' : ''}>हिन्दी</option>
-        <option value="te-IN"${state.lang === 'te-IN' ? ' selected' : ''}>తెలుగు</option>
-        <option value="kn-IN"${state.lang === 'kn-IN' ? ' selected' : ''}>ಕನ್ನಡ</option>
-        <option value="ml-IN"${state.lang === 'ml-IN' ? ' selected' : ''}>മലയാളം</option>
-      </select>`;
-
-      const hero = `<div class="hero">
-        <div class="top">
-          <span class="lbl">${tr('totalBalance')}</span>
-          <div style="display:flex;gap:6px">
-            <button class="icon-btn${state.pin ? ' on' : ''}" data-a="pinSetup" aria-label="App Lock PIN" title="App Lock PIN">🔒</button>
-            <button class="icon-btn${state.speakOn ? ' on' : ''}" data-a="toggleSpeak" aria-label="Voice feedback">${spkSvg(state.speakOn)}</button>
-            <button class="icon-btn" data-a="togglePrivacy" aria-label="Hide balance">${eyeSvg(state.privacy)}</button>
+      let html = `
+        <div class="px-4 pt-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h1 class="text-xl font-extrabold text-purple-950 leading-tight">Money Flow</h1>
+              <div id="liveClock" class="text-[11px] font-medium text-purple-700/80">${nowClock()}</div>
+            </div>
+            <span class="text-xs font-bold bg-purple-100 text-purple-700 px-3 py-1 rounded-full">${state.flows.length} Flows</span>
           </div>
-        </div>
-        <div class="big${state.privacy ? ' privacy-blur' : ''}">${fmtAmt(total)}</div>
-        <div class="lbl">${tr('safeToday')}: <b class="${state.privacy ? 'privacy-blur' : ''}">${fmtAmt(safeToSpend())}</b></div>
-        <div class="share">${state.flows.map(f => `<i style="width:${Math.max(bal(f.id), 0) / maxPos * 100}%;background:${col(f)[1]}"></i>`).join('')}</div>
-        <div class="top" style="margin-top:10px">
-          <span class="lbl">${state.flows.length} ${state.flows.length === 1 ? tr('flow') : tr('flows')}</span>
-          <span class="streak">🔥 ${streak} ${tr('dayStreak')}</span>
-        </div>
-      </div>`;
 
-      let h = '';
+          <div class="hero mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-purple-100">Total Balance</span>
+              <div class="flex gap-1.5 items-center">
+                <button class="icon-btn" data-a="daily9pm" title="${formatSummaryTimeLabel(state.summaryTime)} Daily Summary (WhatsApp / Email)">🌙</button>
+                <button class="icon-btn" data-a="shareMenu" title="Share via WhatsApp / SMS">📤</button>
+                <button class="icon-btn ${state.pin ? 'on' : ''}" data-a="pinSetup" title="App Lock PIN">🔒</button>
+                <button class="icon-btn ${state.speakOn ? 'on' : ''}" data-a="toggleSpeak" title="Voice Feedback">🔊</button>
+                <button class="icon-btn" data-a="togglePrivacy" title="Privacy Mode">${state.privacy ? '🙈' : '👁️'}</button>
+              </div>
+            </div>
+            <div class="text-3xl font-extrabold tracking-tight ${state.privacy ? 'privacy-blur' : ''}">${fmt(totalBal())}</div>
+            <div class="mt-3 flex gap-2">
+              <input id="quickCmd" class="flex-1 bg-white/20 text-white placeholder-white/75 rounded-xl px-3 py-2 text-xs outline-none border border-white/20" placeholder='Try: "credit bonus 5000" or "tea 20"' />
+              <button class="bg-white text-purple-700 font-bold text-xs px-3 rounded-xl" id="quickCmdBtn">Go</button>
+            </div>
+          </div>`;
+
       if (state.tab === 0) {
-        h = `<div class="top"><span class="logo">${tr('appName')}</span>${langSelect}</div>${hero}`;
-        if (!state.flows.length) {
-          h += `<div class="empty"><b>${tr('emptyTitle')}</b><p class="sub">${esc(tr('emptySub')).replace(/\n/g, '<br>')}</p><button class="chip pri" data-a="sampleData" style="margin-top:12px">Load sample data</button></div>`;
-        } else {
-          h += `<div><div class="top" style="margin-bottom:8px"><h2>${tr('yourFlows')}</h2><span class="sub">${tr('tapOpen')}</span></div><div class="car">${state.flows.map(f => {
-            const inn = sum(f.id, true), out = sum(f.id, false);
-            const pct = inn ? Math.min(out / inn * 100, 100) : 0;
-            const fn = trFlowName(f.name);
-            return `<button class="fc" style="background:${grad(f)}" data-a="open" data-id="${f.id}"><div class="av">${esc(fn[0])}</div><div class="nm">${esc(fn)}</div><div class="bl${state.privacy ? ' privacy-blur' : ''}">${fmtAmt(bal(f.id))}</div><div class="bar"><i style="width:${100 - pct}%"></i></div><small>${tr('inLbl')} ${fmtAmt(inn)} · ${tr('outLbl')} ${fmtAmt(out)}</small></button>`;
-          }).join('')}<button class="fc add" data-a="mic"><b style="font-size:24px">+</b>${tr('addFlowCard')}</button></div></div>`;
-        }
+        html += `
+          <div class="card mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-gray-900">Reminder bill details</h2>
+              <select class="btn-soft py-1 px-2.5 text-[11px]" data-a="billFilter">
+                ${['all','daily','weekly','monthly','yearly'].map(v => `<option value="${v}" ${state.billFilter===v?'selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mb-2">
+              <input id="bName" class="inp col-span-2" placeholder="Bill (e.g. Rent)" />
+              <input id="bAmt" class="inp" type="number" placeholder="₹" />
+            </div>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <select id="bFreq" class="inp">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly" selected>Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+              <button class="btn-pri" id="addBillBtn">+ Add Bill</button>
+            </div>
+            <div class="divide-y divide-purple-50">
+              ${filteredBills.length ? filteredBills.map(b => {
+                const paid = isBillPaid(b);
+                return `
+                  <div class="py-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-gray-900 truncate">${esc(b.name)} · ${fmt(b.amount)}</div>
+                      <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="${paid ? 'badge-paid' : 'badge-unpaid'}">${paid ? '✓ Paid' : 'Unpaid'}</span>
+                        <span class="text-[10px] font-semibold text-gray-400 uppercase">${esc(b.freq || 'monthly')}${b.paidDate ? ` · ${esc(b.paidDate)}` : ''}</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button class="btn-soft py-1 px-2.5 text-[11px]" data-paybill="${b.id}">${paid ? 'Undo' : 'Pay'}</button>
+                      <button class="text-sm px-1" data-editbill="${b.id}" title="Edit">✏️</button>
+                      <button class="text-sm px-1 text-gray-400" data-delbill="${b.id}" title="Delete">🗑️</button>
+                    </div>
+                  </div>`;
+              }).join('') : '<div class="text-xs text-gray-400 text-center py-3">No bills for this filter.</div>'}
+            </div>
+          </div>
 
-        h += `<div class="card"><div class="top"><h2>${tr('billsTitle')}</h2><span class="sub">${state.bills.length}</span></div>
-          <div class="bill-form"><input id="billName" placeholder="${tr('billPh')}" style="flex:2"><input id="billAmt" type="number" placeholder="₹" style="flex:1"><button class="chip pri" data-a="addBill">${tr('addBtn')}</button></div>
-          ${state.bills.map(b => `<div class="bill-row"><span>${esc(b.name)} · <b class="${state.privacy ? 'privacy-blur' : ''}">${fmtAmt(b.amount)}</b></span><div style="display:flex;gap:6px"><button class="chip" data-a="payBill" data-id="${b.id}">${tr('payBtn')}</button><button class="del-btn" data-a="delBill" data-id="${b.id}">${trash}</button></div></div>`).join('')}
+          <div class="card mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-gray-900">Given &amp; Taken</h2>
+              <select class="btn-soft py-1 px-2.5 text-[11px]" data-a="gtFilter">
+                <option value="all" ${state.gtFilter==='all'?'selected':''}>All</option>
+                <option value="untaken" ${state.gtFilter==='untaken'?'selected':''}>Untaken</option>
+                <option value="taken" ${state.gtFilter==='taken'?'selected':''}>Taken</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mb-2">
+              <input id="gtName" class="inp col-span-2" placeholder="Name (e.g. Friend)" />
+              <input id="gtAmt" class="inp" type="number" placeholder="₹" />
+            </div>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <input id="gtReason" class="inp" placeholder="Reason (e.g. Loan)" />
+              <button class="btn-pri" id="addGtBtn">+ Add Entry</button>
+            </div>
+            <div class="divide-y divide-purple-50">
+              ${filteredGT.length ? filteredGT.map(g => `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-gray-900 truncate">${esc(g.name)} · ${fmt(g.amount)}</div>
+                    <div class="text-[10px] text-gray-500 mt-0.5">${esc(g.reason || 'No reason')} · ${esc(g.date)}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button class="${g.taken ? 'badge-paid' : 'badge-unpaid'} border-0 cursor-pointer py-1" data-toggt="${g.id}">${g.taken ? '✓ Taken' : 'Untaken'}</button>
+                    <button class="text-sm px-1 text-gray-400" data-delgt="${g.id}">🗑️</button>
+                  </div>
+                </div>`).join('') : '<div class="text-xs text-gray-400 text-center py-3">No entries yet.</div>'}
+            </div>
+          </div>`;
+      } else {
+        html += `
+          <div class="card mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-gray-900">Your Flows</h2>
+              <div class="flex gap-1.5">
+                <button class="btn-soft py-1.5 px-3 text-[11px]" id="expCsvBtn">Export CSV</button>
+                <button class="btn-soft py-1.5 px-3 text-[11px]" id="impCsvBtn">Import CSV</button>
+              </div>
+            </div>
+            <div class="space-y-2 mb-4">
+              ${state.flows.map(f => `
+                <div class="rounded-2xl p-3.5 text-white flex items-center justify-between" style="background:linear-gradient(135deg,${COLORS[f.color % COLORS.length][0]},${COLORS[f.color % COLORS.length][1]})">
+                  <div>
+                    <div class="text-xs font-bold opacity-90">${esc(f.name)}</div>
+                    <div class="text-lg font-extrabold ${state.privacy ? 'privacy-blur' : ''}">${fmt(bal(f.id))}</div>
+                  </div>
+                  <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold">${state.txns.filter(t => t.flowId === f.id).length} txns</span>
+                </div>`).join('')}
+            </div>
+            <h3 class="text-xs font-bold text-gray-500 uppercase mb-2">Recent Transactions</h3>
+            <div class="divide-y divide-purple-50">
+              ${state.txns.slice(0, 15).map(t => {
+                const f = state.flows.find(x => x.id === t.flowId);
+                return `
+                  <div class="py-2 flex items-center justify-between text-xs">
+                    <div>
+                      <div class="font-semibold text-gray-900">${esc(t.note || (t.income ? 'Credit' : 'Expense'))}</div>
+                      <div class="text-[10px] text-gray-400">${esc(f ? f.name : '')} · ${new Date(t.time).toLocaleDateString()}</div>
+                    </div>
+                    <div class="font-bold ${t.income ? 'text-green-600' : 'text-red-500'} ${state.privacy ? 'privacy-blur' : ''}">${t.income ? '+' : '-'}${fmt(t.amount)}</div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      html += `</div>
+        <div class="tabbar">
+          <button class="tab-btn ${state.tab === 0 ? 'active' : ''}" data-tab="0"><span class="text-lg">🏠</span>Home</button>
+          <button class="mic-fab" id="micBtn" title="Voice Entry">🎤</button>
+          <button class="tab-btn ${state.tab === 1 ? 'active' : ''}" data-tab="1"><span class="text-lg">💳</span>Flows</button>
         </div>`;
 
-        const wi = weeklyInsight(state.insightRange);
-        const rangeLabels = { hour: 'Top spending (hour)', week: tr('weeklyTitle'), month: 'Top spending (month)', year: 'Top spending (year)' };
-        const insightSel = `<select class="lang-sel" data-a="insightRange" aria-label="Time range">
-          <option value="hour"${state.insightRange === 'hour' ? ' selected' : ''}>Hour</option>
-          <option value="week"${state.insightRange === 'week' ? ' selected' : ''}>Week</option>
-          <option value="month"${state.insightRange === 'month' ? ' selected' : ''}>Month</option>
-          <option value="year"${state.insightRange === 'year' ? ' selected' : ''}>Year</option>
-        </select>`;
-        if (state.txns.length) {
-          h += `<div class="card">
-            <div class="top"><span class="sub">${esc(rangeLabels[state.insightRange] || tr('weeklyTitle'))}</span>${insightSel}</div>
-            <b class="${state.privacy ? 'privacy-blur' : ''}">${wi ? `${esc(wi.name)}: ${fmtAmt(wi.amount)}` : tr('nothingYet')}</b>
-            ${buildDonutChart(tr('creditLbl'), true, state.insightRange)}
-            ${buildDonutChart(tr('expenseLbl'), false, state.insightRange)}
-          </div>`;
+      $('phone').innerHTML = html;
+
+      $('quickCmdBtn').onclick = () => { runCommand($('quickCmd').value); $('quickCmd').value = ''; };
+      $('quickCmd').onkeydown = e => { if (e.key === 'Enter') { runCommand($('quickCmd').value); $('quickCmd').value = ''; } };
+      $('micBtn').onclick = startVoice;
+
+      $('phone').querySelectorAll('[data-tab]').forEach(el => {
+        el.onclick = () => { state.tab = Number(el.dataset.tab); save(); render(); };
+      });
+      $('phone').querySelectorAll('[data-a]').forEach(el => {
+        const a = el.dataset.a;
+        if (el.tagName === 'SELECT') {
+          el.onchange = () => {
+            if (a === 'billFilter') state.billFilter = el.value;
+            if (a === 'gtFilter') state.gtFilter = el.value;
+            save(); render();
+          };
+        } else {
+          el.onclick = () => {
+            if (a === 'daily9pm') openDaily9PMSummary(false);
+            if (a === 'shareMenu') promptShareMenu();
+            if (a === 'pinSetup') promptPinSetup();
+            if (a === 'toggleSpeak') { state.speakOn = !state.speakOn; save(); render(); toast(state.speakOn ? 'Voice feedback ON' : 'Voice feedback OFF'); }
+            if (a === 'togglePrivacy') { state.privacy = !state.privacy; save(); render(); }
+          };
         }
+      });
 
-        if (feed.length) {
-          h += `<div><h2 style="margin-bottom:8px">${tr('assistant')}</h2><div class="chat">${feed.slice(-6).map(m => m.u !== undefined ? `<div class="bub u">${esc(m.u)}</div>` : `<div class="bub a">${esc(m.a)}</div>`).join('')}</div>${state.pending ? `<div class="chips" style="margin-top:8px">${state.flows.map(f => `<button class="chip c" style="background:${grad(f)}" data-a="pick" data-id="${f.id}">${esc(trFlowName(f.name))} · ${fmtAmt(bal(f.id))}</button>`).join('')}<button class="chip" data-a="cancel">${tr('cancel')}</button></div>` : ''}</div>`;
-        }
-        if (state.txns.length) h += `<div><h2 style="margin-bottom:8px">${tr('recent')}</h2>${state.txns.slice(0, 8).map(t => txRow(t, true)).join('')}</div>`;
-      } else {
-        h = `<div class="top"><span class="logo">${tr('allFlows')}</span><div style="display:flex;gap:6px;align-items:center"><button class="chip" data-a="exportCsv">Export CSV</button>${langSelect}</div></div>`;
-        if (!state.flows.length) h += `<div class="empty"><b>${tr('noFlowsTitle')}</b><p class="sub">${tr('noFlowsSub')}</p></div>`;
-        h += state.flows.map(f => {
-          const o = state.expanded[f.id], fn = trFlowName(f.name);
-          return `<div class="acc"><button data-a="toggle" data-id="${f.id}"><span class="av" style="background:${grad(f)}">${esc(fn[0])}</span><span style="flex:1"><b>${esc(fn)}</b><span class="sub" style="display:block">${tr('inLbl')} ${fmtAmt(sum(f.id, true))} · ${tr('outLbl')} ${fmtAmt(sum(f.id, false))}</span></span><b class="${state.privacy ? 'privacy-blur' : ''}">${fmtAmt(bal(f.id))}</b></button>${o ? `<div class="body">${state.txns.filter(t => t.flowId === f.id).map(t => txRow(t, false)).join('')}<button class="chip" style="margin-top:10px" data-a="open" data-id="${f.id}">${tr('fullDetails')}</button></div>` : ''}</div>`;
-        }).join('');
-      }
+      if ($('addBillBtn')) $('addBillBtn').onclick = () => {
+        const name = $('bName').value.trim();
+        const amount = parseFloat($('bAmt').value);
+        const freq = $('bFreq').value;
+        if (!name || !amount) return toast('Enter bill name & amount');
+        state.bills.unshift({ id: uid('b'), name, amount, freq, paidKey: '', paidDate: '' });
+        save(); render(); toast('Reminder bill added');
+      };
+      $('phone').querySelectorAll('[data-paybill]').forEach(el => el.onclick = () => payBill(el.dataset.paybill));
+      $('phone').querySelectorAll('[data-editbill]').forEach(el => el.onclick = () => editBill(el.dataset.editbill));
+      $('phone').querySelectorAll('[data-delbill]').forEach(el => el.onclick = () => {
+        state.bills = state.bills.filter(b => b.id !== el.dataset.delbill); save(); render();
+      });
 
-      $('screen').innerHTML = h;
-      $('t0').className = state.tab === 0 ? 'a' : '';
-      $('t1').className = state.tab === 1 ? 'a' : '';
-      $('t0').innerHTML = `<span class="pill"></span>${tr('home')}`;
-      $('t1').innerHTML = `<span class="pill"></span>${tr('flowsTab')}`;
-      $('inp').placeholder = tr('placeholder');
-      $('lstop').textContent = tr('cancel');
-      $('sideTitle').textContent = tr('tryTitle');
-      $('sideDesc').textContent = tr('tryDesc');
-      $('reset').textContent = tr('resetDemo');
-      const sg = state.flows.length ? tr('suggFilled') : tr('suggEmpty');
-      $('pinScreen').classList.toggle('on', !!(state.pin && !state.unlocked));
-      renderSheet();
-      renderSteps();
-      lastTotal = total;
-      saveState();
+      if ($('addGtBtn')) $('addGtBtn').onclick = () => {
+        const name = $('gtName').value.trim();
+        const amount = parseFloat($('gtAmt').value);
+        const reason = $('gtReason').value.trim();
+        if (!name || !amount) return toast('Enter name & amount');
+        state.givenTaken.unshift({ id: uid('g'), name, amount, reason, date: new Date().toLocaleString(), taken: false });
+        save(); render(); toast('Entry added');
+      };
+      $('phone').querySelectorAll('[data-toggt]').forEach(el => el.onclick = () => {
+        const g = state.givenTaken.find(x => x.id === el.dataset.toggt);
+        if (g) { g.taken = !g.taken; save(); render(); }
+      });
+      $('phone').querySelectorAll('[data-delgt]').forEach(el => el.onclick = () => {
+        state.givenTaken = state.givenTaken.filter(g => g.id !== el.dataset.delgt); save(); render();
+      });
+
+      if ($('expCsvBtn')) $('expCsvBtn').onclick = exportCSV;
+      if ($('impCsvBtn')) $('impCsvBtn').onclick = () => $('csvInput').click();
     }
 
-    function renderSheet() {
-      const f = state.flows.find(x => x.id === state.openId);
-      $('sheetbg').classList.toggle('on', !!f);
-      $('sheet').classList.toggle('on', !!f);
-      if (!f) return;
-      const inn = sum(f.id, true), out = sum(f.id, false);
-      const range = state.sheetRange || 'month';
-      const cutoff = {
-        hour: Date.now() - 3600000,
-        week: Date.now() - 7 * 86400000,
-        month: Date.now() - 30 * 86400000,
-        year: Date.now() - 365 * 86400000
-      }[range];
-      const fTx = state.txns.filter(t => t.flowId === f.id && t.time >= cutoff);
-      const rIn = fTx.filter(t => t.income).reduce((a, t) => a + t.amount, 0);
-      const rOut = fTx.filter(t => !t.income).reduce((a, t) => a + t.amount, 0);
-      const rNet = rIn - rOut;
-      const mindset = rIn === 0 && rOut === 0
-        ? 'Quiet period — no money moved yet.'
-        : rOut === 0
-          ? 'Strong saving mood — zero spending!'
-          : rNet >= 0
-            ? (rOut / (rIn || 1) < 0.5 ? 'Calm & in control — spending is well below income.' : 'Balanced — keep an eye on small impulse spends.')
-            : 'Spending is ahead of income here — pause & review before the next debit.';
+    setInterval(() => {
+      const el = $('liveClock');
+      if (el) el.textContent = nowClock();
+      checkAuto9PMSummary();
+    }, 1000);
 
-      $('sheet').innerHTML = `<div class="sh-head" style="background:${grad(f)}"><div class="top"><div style="display:flex;align-items:center;gap:8px"><span style="opacity:.95">${esc(trFlowName(f.name))}</span><button class="icon-btn" style="width:28px;height:28px;font-size:12px" data-a="renameFlow" data-id="${f.id}" aria-label="Rename">✏️</button></div><button class="chip" style="background:rgba(255,255,255,.25);color:#fff" data-a="close">${tr('close')}</button></div><div class="big${state.privacy ? ' privacy-blur' : ''}">${fmtAmt(bal(f.id))}</div><div style="opacity:.9;font-size:13px">${tr('currentBalance')}</div></div>
-      <div class="sh-body"><div class="stats"><div class="stat"><span class="sub">${tr('received')}</span><br><b class="in${state.privacy ? ' privacy-blur' : ''}">${fmtAmt(inn)}</b></div><div class="stat"><span class="sub">${tr('spent')}</span><br><b class="out${state.privacy ? ' privacy-blur' : ''}">${fmtAmt(out)}</b></div></div>
-      <div class="card">
-        <div class="chips">${[['hour','Hour'],['week','Week'],['month','Month'],['year','Year']].map(([k,l]) => `<button class="chip${range === k ? ' pri' : ''}" data-a="range" data-range="${k}">${l}</button>`).join('')}</div>
-        <div class="stats"><div class="stat"><span class="sub">${tr('creditLbl')} (${range})</span><br><b class="in${state.privacy ? ' privacy-blur' : ''}">${fmtAmt(rIn)}</b></div><div class="stat"><span class="sub">${tr('expenseLbl')} (${range})</span><br><b class="out${state.privacy ? ' privacy-blur' : ''}">${fmtAmt(rOut)}</b></div></div>
-        <p class="sub">${esc(mindset)}</p>
-      </div>
-      <div class="chips"><button class="chip" data-a="fill" data-text="credit ${esc(f.name)} ">${tr('addCredit')}</button><button class="chip" data-a="fill" data-text="spent  from ${esc(f.name)}">${tr('addExpense')}</button><button class="chip" data-a="settle" data-id="${f.id}">${tr('settleLbl')}</button></div>
-      <h2>${tr('transactions')}</h2><div>${state.txns.filter(t => t.flowId === f.id).map(t => txRow(t, false)).join('') || `<p class="sub">${tr('nothingYet')}</p>`}</div></div>`;
-    }
-
-    const demoSteps = [
-      ['credit salary 50000', 'Salary'],
-      ['tea expense', 'Quick amount popup'],
-      ['brother send 1000', 'Brother'],
-      ['deduct 200', 'Flow picker popup'],
-      ['balance', 'Balance']
-    ];
-    function renderSteps() {
-      const el = $('steps');
-      if (!el) return;
-      el.innerHTML = demoSteps.map((s, i) => `<li><button type="button" class="${done[i] ? 'done' : ''}" data-step="${i}"><span class="n">${done[i] ? '&#10003;' : i + 1}</span><span>${esc(s[0])}<small>${esc(s[1])}</small></span></button></li>`).join('');
-    }
-
-    function run(text) {
-      text = text.trim();
-      if (!text) return;
-      state.spoken = null;
-      feed.push({ u: text });
-      handle(text);
-      feed.push({ a: state.message });
+    window.onload = () => {
       render();
-      speakFeedback(state.spoken || state.message);
-      if (state.tab !== 0 || state.openId) toast(state.message.split('\n')[0]);
-    }
-
-    $('phone').addEventListener('click', e => {
-      const cmd = e.target.closest('[data-cmd]');
-      if (cmd) { state.openId = null; run(cmd.dataset.cmd); return; }
-      const el = e.target.closest('[data-a]');
-      if (!el) return;
-      const id = +el.dataset.id;
-      switch (el.dataset.a) {
-        case 'open': state.openId = id; break;
-        case 'close': state.openId = null; break;
-        case 'range': state.sheetRange = el.dataset.range; break;
-        case 'toggle': state.expanded[id] = !state.expanded[id]; break;
-        case 'editTx': promptEditTx(id); return;
-        case 'renameFlow': promptRenameFlow(id); return;
-        case 'exportCsv': exportCSV(); return;
-        case 'sampleData': loadSampleData(); return;
-        case 'del': deleteTx(id); return;
-        case 'pinSetup': promptPinSetup(); return;
-        case 'togglePrivacy': state.privacy = !state.privacy; break;
-        case 'toggleSpeak':
-          state.speakOn = !state.speakOn;
-          if (state.speakOn) {
-            const total = state.flows.reduce((a, f) => a + bal(f.id), 0);
-            speakFeedback(spk().on(fmt(total)));
-          }
-          break;
-        case 'addBill': {
-          const n = ($('billName') && $('billName').value.trim()) || '';
-          const a = parseFloat($('billAmt') && $('billAmt').value);
-          if (n && a > 0) state.bills.push({ id: state.nid++, name: n, amount: a });
-          break;
-        }
-        case 'delBill': state.bills = state.bills.filter(b => b.id !== id); break;
-        case 'payBill': {
-          const b = state.bills.find(x => x.id === id);
-          if (b) run(`spent ${b.amount} ${b.name}`);
-          return;
-        }
-        case 'settle': {
-          const f = state.flows.find(x => x.id === id);
-          if (f && bal(f.id) < 0) {
-            addTx(f.id, true, Math.abs(bal(f.id)), tr('settleLbl'));
-          } else if (f) {
-            $('inp').value = `credit ${f.name} `;
-            state.openId = null;
-            render();
-            $('inp').focus();
-            return;
-          }
-          break;
-        }
-        case 'pick': {
-          const f = state.flows.find(x => x.id === id);
-          const p = state.pending;
-          state.pending = null;
-          deduct(f, p.amount, p.note);
-          feed.push({ u: trFlowName(f.name) }, { a: state.message });
-          speakFeedback(state.spoken || state.message);
-          break;
-        }
-        case 'cancel': state.pending = null; break;
-        case 'fill': state.openId = null; render(); $('inp').value = el.dataset.text; $('inp').focus(); return;
-        case 'mic': listen(); return;
-        case 'lang': return;
-        case 'insightRange': return;
-      }
-      render();
-    });
-
-    $('phone').addEventListener('change', e => {
-      if (e.target && e.target.dataset.a === 'lang') {
-        state.lang = e.target.value;
-        render();
-        if (state.speakOn) {
-          const total = state.flows.reduce((a, f) => a + bal(f.id), 0);
-          speakFeedback(spk().on(fmt(total)));
-        }
-      }
-      if (e.target && e.target.dataset.a === 'insightRange') {
-        state.insightRange = e.target.value;
-        render();
-      }
-    });
-
-    $('sheetbg').onclick = () => { state.openId = null; render(); };
-    $('t0').onclick = () => { state.tab = 0; state.openId = null; render(); };
-    $('t1').onclick = () => { state.tab = 1; state.openId = null; render(); };
-    $('send').onclick = () => { const v = $('inp').value; if (v.trim()) { $('inp').value = ''; state.openId = null; run(v); } };
-    $('inp').addEventListener('keydown', e => { if (e.key === 'Enter') $('send').click(); });
-
-    function stopListen() {
-      $('listen').classList.remove('on');
-      if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
-    }
-    function listen() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { toast('Speech not available here. Please type.'); $('inp').focus(); return; }
-      try {
-        rec = new SR();
-        rec.lang = state.lang === 'ta-en' ? 'en-IN' : (state.lang || 'en-IN');
-        rec.interimResults = true;
-        $('lt').textContent = tr('listening') + '...';
-        $('listen').classList.add('on');
-        rec.onresult = e => {
-          let tx = '';
-          for (const r of e.results) tx += r[0].transcript;
-          $('lt').textContent = tx;
-          if (e.results[e.results.length - 1].isFinal) { stopListen(); run(tx); }
-        };
-        rec.onerror = () => stopListen();
-        rec.onend = () => $('listen').classList.remove('on');
-        rec.start();
-      } catch (e) { stopListen(); }
-    }
-    $('mic').onclick = listen;
-    $('lstop').onclick = stopListen;
-    $('pinUnlock').onclick = () => {
-      const val = $('pinInp').value.trim();
-      if (val === state.pin) {
-        state.unlocked = true;
-        $('pinInp').value = '';
-        buzz();
-        render();
-      } else {
-        $('pinInp').value = '';
-        toast('Wrong PIN');
-      }
+      checkUnpaidBillsPopup();
+      checkAuto9PMSummary();
     };
-    $('pinInp').addEventListener('keydown', e => { if (e.key === 'Enter') $('pinUnlock').click(); });
-    $('reset').onclick = () => {
-      Object.assign(state, { flows: [], txns: [], bills: [], pending: null, message: null, spoken: null, openId: null, tab: 0, nid: 1, expanded: {} });
-      cmap = {}; feed = []; done = {};
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      render();
-    };
-
-    loadState();
-    render();
   </script>
 </body>
 </html>
