@@ -158,9 +158,12 @@
       unlocked: false,
       billFilter: 'all',
       gtFilter: 'all',
+      billsOpen: false,
+      gtOpen: false,
       flowSearch: '',
       flowDateFilter: 'all',
       selectedFlowFilter: 'all',
+      chartType: 'bar',
       openFlowId: null,
       expandedFlows: {},
       lastSummaryDate: '',
@@ -178,7 +181,7 @@
         const raw = localStorage.getItem(KEY);
         if (!raw) return defaultState();
         const s = JSON.parse(raw);
-        return Object.assign(defaultState(), s, { unlocked: !s.pin });
+        return Object.assign(defaultState(), s, { unlocked: !s.pin, billsOpen: false, gtOpen: false });
       } catch (e) {
         return defaultState();
       }
@@ -732,6 +735,200 @@
     }
 
     // Edit & Delete Transaction
+    function renderAnalyticsChart() {
+      const type = state.chartType || 'bar';
+      const totIn = state.txns.filter(t => t.income).reduce((a, t) => a + t.amount, 0);
+      const totOut = state.txns.filter(t => !t.income).reduce((a, t) => a + t.amount, 0);
+
+      if (type === 'bar') {
+        const maxV = Math.max(totIn, totOut, 1);
+        const hIn = Math.round((totIn / maxV) * 100);
+        const hOut = Math.round((totOut / maxV) * 100);
+        return `
+          <div class="pt-2">
+            <div class="flex items-end justify-around h-36 gap-6 px-6 border-b border-slate-200 pb-1">
+              <div class="flex flex-col items-center gap-1.5 flex-1 max-w-[90px]">
+                <span class="text-[11px] font-extrabold text-emerald-700 ${state.privacy ? 'privacy-blur' : ''}">${fmt(totIn)}</span>
+                <div class="w-full rounded-t-xl bg-gradient-to-t from-emerald-600 to-emerald-400 transition-all duration-300" style="height:${Math.max(hIn, 4)}%"></div>
+              </div>
+              <div class="flex flex-col items-center gap-1.5 flex-1 max-w-[90px]">
+                <span class="text-[11px] font-extrabold text-rose-700 ${state.privacy ? 'privacy-blur' : ''}">${fmt(totOut)}</span>
+                <div class="w-full rounded-t-xl bg-gradient-to-t from-rose-600 to-rose-400 transition-all duration-300" style="height:${Math.max(hOut, 4)}%"></div>
+              </div>
+            </div>
+            <div class="flex justify-around text-xs font-bold text-slate-600 mt-2">
+              <span class="text-emerald-700">Income</span>
+              <span class="text-rose-700">Expense</span>
+            </div>
+          </div>`;
+      }
+
+      if (type === 'donut') {
+        const items = state.flows.map(f => ({
+          name: f.name,
+          val: Math.max(0, bal(f.id)),
+          color: COLORS[f.color % COLORS.length][0]
+        })).filter(x => x.val > 0);
+        const sum = items.reduce((a, x) => a + x.val, 0);
+        if (!sum) return '<div class="text-xs text-slate-400 text-center py-8">No positive flow balances yet.</div>';
+        const r = 42, c = 2 * Math.PI * r;
+        let offset = 0;
+        const segs = items.map(x => {
+          const len = (x.val / sum) * c;
+          const svg = `<circle cx="55" cy="55" r="${r}" fill="none" stroke="${x.color}" stroke-width="16" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" />`;
+          offset += len;
+          return svg;
+        }).join('');
+        return `
+          <div class="flex items-center gap-4 pt-2">
+            <svg width="110" height="110" viewBox="0 0 110 110" class="shrink-0 -rotate-90">${segs}</svg>
+            <div class="space-y-1.5 min-w-0 flex-1">
+              ${items.map(x => `
+                <div class="flex items-center justify-between text-[11px] gap-2">
+                  <span class="flex items-center gap-1.5 truncate font-semibold text-slate-700">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${x.color}"></span>
+                    <span class="truncate">${esc(x.name)}</span>
+                  </span>
+                  <span class="font-bold text-slate-900 shrink-0 ${state.privacy ? 'privacy-blur' : ''}">${Math.round((x.val / sum) * 100)}%</span>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (type === 'breakdown') {
+        const items = state.flows.map(f => ({
+          name: f.name,
+          val: state.txns.filter(t => t.flowId === f.id && !t.income).reduce((a, t) => a + t.amount, 0),
+          color: COLORS[f.color % COLORS.length][0]
+        })).filter(x => x.val > 0).sort((a, b) => b.val - a.val);
+        const maxV = items.length ? items[0].val : 1;
+        if (!items.length) return '<div class="text-xs text-slate-400 text-center py-8">No expenses recorded yet.</div>';
+        return `
+          <div class="space-y-2.5 pt-2">
+            ${items.map(x => `
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span class="text-slate-700 truncate">${esc(x.name)}</span>
+                  <span class="text-rose-600 ${state.privacy ? 'privacy-blur' : ''}">${fmt(x.val)}</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${Math.round((x.val / maxV) * 100)}%;background:${x.color}"></div>
+                </div>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      // Bills Status (Pie Chart)
+      if (type === 'bills') {
+        const paidCnt = state.bills.filter(b => isBillPaid(b)).length;
+        const unpaidCnt = state.bills.length - paidCnt;
+        const totBills = paidCnt + unpaidCnt;
+        if (!totBills) return '<div class="text-xs text-slate-400 text-center py-8">No reminder bills added yet.</div>';
+        const paidPct = Math.round((paidCnt / totBills) * 100);
+        return `
+          <div class="flex items-center justify-center gap-6 pt-2">
+            <div class="w-24 h-24 rounded-full shadow-inner shrink-0" style="background:conic-gradient(#10b981 0% ${paidPct}%, #f43f5e ${paidPct}% 100%)"></div>
+            <div class="space-y-2 text-xs font-bold">
+              <div class="flex items-center gap-2 text-emerald-700"><span class="w-3 h-3 rounded-full bg-emerald-500"></span>Paid: ${paidCnt} (${paidPct}%)</div>
+              <div class="flex items-center gap-2 text-rose-700"><span class="w-3 h-3 rounded-full bg-rose-500"></span>Unpaid: ${unpaidCnt} (${100 - paidPct}%)</div>
+            </div>
+          </div>`;
+      }
+
+      // Daily Spending (Last 7 Days)
+      if (type === 'daily7') {
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = periodKey('daily', d);
+          const val = state.txns
+            .filter(t => !t.income && periodKey('daily', new Date(t.time)) === key)
+            .reduce((a, t) => a + t.amount, 0);
+          days.push({ label: d.toLocaleDateString('en-IN', { weekday: 'short' }), val });
+        }
+        const maxV = Math.max(...days.map(x => x.val), 1);
+        return `
+          <div class="pt-2">
+            <div class="flex items-end justify-between h-36 gap-1.5 px-1 border-b border-slate-200 pb-1">
+              ${days.map(x => `
+                <div class="flex flex-col items-center gap-1 flex-1 min-w-0">
+                  <span class="text-[9px] font-bold text-slate-600 truncate ${state.privacy ? 'privacy-blur' : ''}">${x.val > 0 ? '₹' + Math.round(x.val) : ''}</span>
+                  <div class="w-full rounded-t-lg bg-gradient-to-t from-indigo-600 to-purple-400 transition-all duration-300" style="height:${x.val > 0 ? Math.max(Math.round((x.val / maxV) * 100), 6) : 3}%"></div>
+                </div>`).join('')}
+            </div>
+            <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-1.5 px-1">
+              ${days.map(x => `<span class="flex-1 text-center">${x.label}</span>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // Income by Flow (Horizontal Bars)
+      if (type === 'incomeFlow') {
+        const items = state.flows.map(f => ({
+          name: f.name,
+          val: state.txns.filter(t => t.flowId === f.id && t.income).reduce((a, t) => a + t.amount, 0),
+          color: COLORS[f.color % COLORS.length][0]
+        })).filter(x => x.val > 0).sort((a, b) => b.val - a.val);
+        const maxV = items.length ? items[0].val : 1;
+        if (!items.length) return '<div class="text-xs text-slate-400 text-center py-8">No income recorded yet.</div>';
+        return `
+          <div class="space-y-2.5 pt-2">
+            ${items.map(x => `
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span class="text-slate-700 truncate">${esc(x.name)}</span>
+                  <span class="text-emerald-700 ${state.privacy ? 'privacy-blur' : ''}">${fmt(x.val)}</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${Math.round((x.val / maxV) * 100)}%;background:${x.color}"></div>
+                </div>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      // Flow Health (In vs Out per Flow)
+      if (type === 'flowHealth') {
+        if (!state.flows.length) return '<div class="text-xs text-slate-400 text-center py-8">No flows available yet.</div>';
+        return `
+          <div class="space-y-3 pt-2">
+            ${state.flows.map(f => {
+              const fIn = state.txns.filter(t => t.flowId === f.id && t.income).reduce((a, t) => a + t.amount, 0);
+              const fOut = state.txns.filter(t => t.flowId === f.id && !t.income).reduce((a, t) => a + t.amount, 0);
+              const tot = fIn + fOut;
+              const pIn = tot > 0 ? Math.round((fIn / tot) * 100) : 0;
+              const pOut = tot > 0 ? 100 - pIn : 0;
+              return `
+                <div>
+                  <div class="flex justify-between text-[11px] font-bold mb-1">
+                    <span class="text-slate-800 truncate">${esc(f.name)}</span>
+                    <span class="text-slate-500 ${state.privacy ? 'privacy-blur' : ''}"><span class="text-emerald-700">${pIn}% In</span> · <span class="text-rose-700">${pOut}% Out</span></span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                    <div style="width:${pIn}%" class="bg-emerald-500 h-full transition-all"></div>
+                    <div style="width:${pOut}%" class="bg-rose-500 h-full transition-all"></div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      // Given & Taken Status (Pie Chart)
+      const takenAmt = state.givenTaken.filter(g => g.taken).reduce((a, g) => a + g.amount, 0);
+      const untakenAmt = state.givenTaken.filter(g => !g.taken).reduce((a, g) => a + g.amount, 0);
+      const gtTot = takenAmt + untakenAmt;
+      if (!gtTot) return '<div class="text-xs text-slate-400 text-center py-8">No Given &amp; Taken entries yet.</div>';
+      const takenPct = Math.round((takenAmt / gtTot) * 100);
+      return `
+        <div class="flex items-center justify-center gap-6 pt-2">
+          <div class="w-24 h-24 rounded-full shadow-inner shrink-0" style="background:conic-gradient(#10b981 0% ${takenPct}%, #f59e0b ${takenPct}% 100%)"></div>
+          <div class="space-y-2 text-xs font-bold">
+            <div class="flex items-center gap-2 text-emerald-700"><span class="w-3 h-3 rounded-full bg-emerald-500"></span>Taken: <span class="${state.privacy ? 'privacy-blur' : ''}">${fmt(takenAmt)}</span></div>
+            <div class="flex items-center gap-2 text-amber-700"><span class="w-3 h-3 rounded-full bg-amber-500"></span>Untaken: <span class="${state.privacy ? 'privacy-blur' : ''}">${fmt(untakenAmt)}</span></div>
+          </div>
+        </div>`;
+    }
+
     function editTx(id) {
       const t = state.txns.find(x => x.id === id);
       if (!t) return;
@@ -1283,83 +1480,115 @@
       if (state.tab === 0) {
         html += `
           <div class="card mb-4">
-            <div class="flex items-center justify-between gap-2 mb-3">
+            <button type="button" class="w-full flex items-center justify-between gap-2 text-left cursor-pointer" id="toggleBillsCard">
               <div class="flex items-center gap-2 min-w-0">
                 <h2 class="text-sm font-bold text-gray-900 truncate">Reminder bill details</h2>
                 ${state.bills.length ? (unpaidBills.length === 0
                   ? '<span class="badge-paid shrink-0">All cleared 🎉</span>'
                   : `<span class="badge-unpaid shrink-0">${unpaidBills.length} unpaid · ${fmt(unpaidSum)}</span>`) : ''}
               </div>
-              <select class="btn-soft py-1 px-2.5 text-[11px] shrink-0" data-a="billFilter">
-                ${['all','daily','weekly','monthly','yearly'].map(v => `<option value="${v}" ${state.billFilter===v?'selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}
-              </select>
-            </div>
-            <div class="grid grid-cols-3 gap-2 mb-2">
-              <input id="bName" class="inp col-span-2" placeholder="Bill (e.g. Rent)" />
-              <input id="bAmt" class="inp" type="number" placeholder="₹" />
-            </div>
-            <div class="grid grid-cols-2 gap-2 mb-3">
-              <select id="bFreq" class="inp">
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly" selected>Monthly</option>
-                <option value="yearly">Yearly</option>
-              </select>
-              <button class="btn-pri" id="addBillBtn">+ Add Bill</button>
-            </div>
-            <div class="divide-y divide-purple-50">
-              ${filteredBills.length ? filteredBills.map(b => {
-                const paid = isBillPaid(b);
-                return `
-                  <div class="py-2.5 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-xs font-bold text-gray-900 truncate">${esc(b.name)} · ${fmt(b.amount)}</div>
-                      <div class="flex items-center gap-1.5 mt-0.5">
-                        <span class="${paid ? 'badge-paid' : 'badge-unpaid'}">${paid ? '✓ Paid' : 'Unpaid'}</span>
-                        <span class="text-[10px] font-semibold text-gray-400 uppercase">${esc(b.freq || 'monthly')}${b.paidDate ? ` · ${esc(b.paidDate)}` : ''}</span>
+              <span class="w-6 h-6 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center text-xs font-bold shrink-0 transition-transform ${state.billsOpen ? 'rotate-180' : ''}">▾</span>
+            </button>
+            ${state.billsOpen ? `
+            <div class="mt-3 pt-3 border-t border-slate-100">
+              <div class="flex justify-end mb-2.5">
+                <select class="btn-soft py-1 px-2.5 text-[11px] shrink-0" data-a="billFilter">
+                  ${['all','daily','weekly','monthly','yearly'].map(v => `<option value="${v}" ${state.billFilter===v?'selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mb-2">
+                <input id="bName" class="inp col-span-2" placeholder="Bill (e.g. Rent)" />
+                <input id="bAmt" class="inp" type="number" placeholder="₹" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <select id="bFreq" class="inp">
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly" selected>Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+                <button class="btn-pri" id="addBillBtn">+ Add Bill</button>
+              </div>
+              <div class="divide-y divide-purple-50">
+                ${filteredBills.length ? filteredBills.map(b => {
+                  const paid = isBillPaid(b);
+                  return `
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-gray-900 truncate">${esc(b.name)} · ${fmt(b.amount)}</div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                          <span class="${paid ? 'badge-paid' : 'badge-unpaid'}">${paid ? '✓ Paid' : 'Unpaid'}</span>
+                          <span class="text-[10px] font-semibold text-gray-400 uppercase">${esc(b.freq || 'monthly')}${b.paidDate ? ` · ${esc(b.paidDate)}` : ''}</span>
+                        </div>
                       </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button class="btn-soft py-1 px-2.5 text-[11px]" data-paybill="${b.id}">${paid ? 'Undo' : 'Pay'}</button>
-                      <button class="text-sm px-1" data-editbill="${b.id}" title="Edit">✏️</button>
-                      <button class="text-sm px-1 text-gray-400" data-delbill="${b.id}" title="Delete">🗑️</button>
-                    </div>
-                  </div>`;
-              }).join('') : '<div class="text-xs text-gray-400 text-center py-3">No bills for this filter.</div>'}
-            </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button class="btn-soft py-1 px-2.5 text-[11px]" data-paybill="${b.id}">${paid ? 'Undo' : 'Pay'}</button>
+                        <button class="text-sm px-1" data-editbill="${b.id}" title="Edit">✏️</button>
+                        <button class="text-sm px-1 text-gray-400" data-delbill="${b.id}" title="Delete">🗑️</button>
+                      </div>
+                    </div>`;
+                }).join('') : '<div class="text-xs text-gray-400 text-center py-3">No bills for this filter.</div>'}
+              </div>
+            </div>` : ''}
           </div>
 
           <div class="card mb-4">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-bold text-gray-900">Given &amp; Taken</h2>
-              <select class="btn-soft py-1 px-2.5 text-[11px]" data-a="gtFilter">
-                <option value="all" ${state.gtFilter==='all'?'selected':''}>All</option>
-                <option value="untaken" ${state.gtFilter==='untaken'?'selected':''}>Untaken</option>
-                <option value="taken" ${state.gtFilter==='taken'?'selected':''}>Taken</option>
+            <button type="button" class="w-full flex items-center justify-between gap-2 text-left cursor-pointer" id="toggleGtCard">
+              <div class="flex items-center gap-2 min-w-0">
+                <h2 class="text-sm font-bold text-gray-900 truncate">Given &amp; Taken</h2>
+                ${state.givenTaken.length ? `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full shrink-0">${state.givenTaken.length}</span>` : ''}
+              </div>
+              <span class="w-6 h-6 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center text-xs font-bold shrink-0 transition-transform ${state.gtOpen ? 'rotate-180' : ''}">▾</span>
+            </button>
+            ${state.gtOpen ? `
+            <div class="mt-3 pt-3 border-t border-slate-100">
+              <div class="flex justify-end mb-2.5">
+                <select class="btn-soft py-1 px-2.5 text-[11px]" data-a="gtFilter">
+                  <option value="all" ${state.gtFilter==='all'?'selected':''}>All</option>
+                  <option value="untaken" ${state.gtFilter==='untaken'?'selected':''}>Untaken</option>
+                  <option value="taken" ${state.gtFilter==='taken'?'selected':''}>Taken</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mb-2">
+                <input id="gtName" class="inp col-span-2" placeholder="Name (e.g. Friend)" />
+                <input id="gtAmt" class="inp" type="number" placeholder="₹" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <input id="gtReason" class="inp" placeholder="Reason (e.g. Loan)" />
+                <button class="btn-pri" id="addGtBtn">+ Add Entry</button>
+              </div>
+              <div class="divide-y divide-purple-50">
+                ${filteredGT.length ? filteredGT.map(g => `
+                  <div class="py-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-gray-900 truncate">${esc(g.name)} · ${fmt(g.amount)}</div>
+                      <div class="text-[10px] text-gray-500 mt-0.5">${esc(g.reason || 'No reason')} · ${esc(g.date)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button class="${g.taken ? 'badge-paid' : 'badge-unpaid'} border-0 cursor-pointer py-1" data-toggt="${g.id}">${g.taken ? '✓ Taken' : 'Untaken'}</button>
+                      <button class="text-sm px-1" data-editgt="${g.id}" title="Edit">✏️</button>
+                      <button class="text-sm px-1 text-gray-400" data-delgt="${g.id}" title="Delete">🗑️</button>
+                    </div>
+                  </div>`).join('') : '<div class="text-xs text-gray-400 text-center py-3">No entries yet.</div>'}
+              </div>
+            </div>` : ''}
+          </div>
+
+          <div class="card mb-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h2 class="text-sm font-bold text-gray-900">📊 Analytics Chart</h2>
+              <select class="btn-soft py-1 px-2.5 text-[11px] shrink-0" data-a="chartType">
+                <option value="bar" ${(state.chartType||'bar')==='bar'?'selected':''}>Income vs Expense</option>
+                <option value="donut" ${state.chartType==='donut'?'selected':''}>Flow Balances</option>
+                <option value="breakdown" ${state.chartType==='breakdown'?'selected':''}>Expense Breakdown</option>
+                <option value="incomeFlow" ${state.chartType==='incomeFlow'?'selected':''}>Income by Flow</option>
+                <option value="flowHealth" ${state.chartType==='flowHealth'?'selected':''}>Flow Health (In vs Out)</option>
+                <option value="daily7" ${state.chartType==='daily7'?'selected':''}>Daily Spending (7 Days)</option>
+                <option value="bills" ${state.chartType==='bills'?'selected':''}>Bills Status</option>
+                <option value="gt" ${state.chartType==='gt'?'selected':''}>Given &amp; Taken Status</option>
               </select>
             </div>
-            <div class="grid grid-cols-3 gap-2 mb-2">
-              <input id="gtName" class="inp col-span-2" placeholder="Name (e.g. Friend)" />
-              <input id="gtAmt" class="inp" type="number" placeholder="₹" />
-            </div>
-            <div class="grid grid-cols-2 gap-2 mb-3">
-              <input id="gtReason" class="inp" placeholder="Reason (e.g. Loan)" />
-              <button class="btn-pri" id="addGtBtn">+ Add Entry</button>
-            </div>
-            <div class="divide-y divide-purple-50">
-              ${filteredGT.length ? filteredGT.map(g => `
-                <div class="py-2.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-gray-900 truncate">${esc(g.name)} · ${fmt(g.amount)}</div>
-                    <div class="text-[10px] text-gray-500 mt-0.5">${esc(g.reason || 'No reason')} · ${esc(g.date)}</div>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button class="${g.taken ? 'badge-paid' : 'badge-unpaid'} border-0 cursor-pointer py-1" data-toggt="${g.id}">${g.taken ? '✓ Taken' : 'Untaken'}</button>
-                    <button class="text-sm px-1" data-editgt="${g.id}" title="Edit">✏️</button>
-                    <button class="text-sm px-1 text-gray-400" data-delgt="${g.id}" title="Delete">🗑️</button>
-                  </div>
-                </div>`).join('') : '<div class="text-xs text-gray-400 text-center py-3">No entries yet.</div>'}
-            </div>
+            ${renderAnalyticsChart()}
           </div>`;
       } else {
         html += `
@@ -1475,6 +1704,7 @@
           el.onchange = () => {
             if (a === 'billFilter') state.billFilter = el.value;
             if (a === 'gtFilter') state.gtFilter = el.value;
+            if (a === 'chartType') state.chartType = el.value;
             save(); render();
           };
         } else {
@@ -1485,6 +1715,8 @@
             if (a === 'pinSetup') promptPinSetup();
             if (a === 'toggleSpeak') { state.speakOn = !state.speakOn; save(); render(); toast(state.speakOn ? 'Voice feedback ON' : 'Voice feedback OFF'); }
             if (a === 'togglePrivacy') { state.privacy = !state.privacy; save(); render(); }
+            if (a === 'toggleBills') { state.billsOpen = state.billsOpen === false; save(); render(); }
+            if (a === 'toggleGT') { state.gtOpen = state.gtOpen === false; save(); render(); }
           };
         }
       });
@@ -1496,6 +1728,14 @@
         if (!name || !amount) return toast('Enter bill name & amount');
         state.bills.unshift({ id: uid('b'), name, amount, freq, paidKey: '', paidDate: '' });
         save(); render(); toast('Reminder bill added');
+      };
+      if ($('toggleBillsCard')) $('toggleBillsCard').onclick = () => {
+        state.billsOpen = !state.billsOpen;
+        save(); render();
+      };
+      if ($('toggleGtCard')) $('toggleGtCard').onclick = () => {
+        state.gtOpen = !state.gtOpen;
+        save(); render();
       };
       $('phone').querySelectorAll('[data-paybill]').forEach(el => el.onclick = () => payBill(el.dataset.paybill));
       $('phone').querySelectorAll('[data-editbill]').forEach(el => el.onclick = () => editBill(el.dataset.editbill));
