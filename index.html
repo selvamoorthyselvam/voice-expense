@@ -8,48 +8,101 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f4f1fb; color: #1e1b2e; min-height: 100vh; }
-    .app-shell { max-width: 440px; margin: 0 auto; min-height: 100vh; background: #f7f4fc; padding-bottom: 92px; position: relative; }
+    body { margin: 0; background: #e2e8f0; color: #0f172a; min-height: 100vh; -webkit-font-smoothing: antialiased; padding: 12px 0; }
+    .app-shell {
+      max-width: 440px; margin: 0 auto; min-height: calc(100vh - 24px); background: #f4f6fb;
+      padding-bottom: 96px; position: relative;
+      border: 2px solid #cbd5e1; border-radius: 28px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.14), 0 0 0 6px rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+    }
+    .app-border-bar {
+      background: linear-gradient(90deg, #1e1b4b 0%, #3730a3 50%, #5b21b6 100%);
+      color: #e0e7ff; font-size: 10px; font-weight: 800; letter-spacing: .12em;
+      text-transform: uppercase; padding: 8px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, .14);
+    }
+    .app-border-bar .status-dot {
+      width: 7px; height: 7px; border-radius: 999px; background: #34d399;
+      display: inline-block; box-shadow: 0 0 0 3px rgba(52, 211, 153, .25);
+    }
+    @media (max-width: 480px) {
+      body { padding: 0; background: #f4f6fb; }
+      .app-shell { min-height: 100vh; border-radius: 0; border-left: none; border-right: none; border-top: none; box-shadow: none; }
+    }
     .hero {
-      background: linear-gradient(135deg, #6d28d9 0%, #9333ea 55%, #ec4899 100%);
-      color: #fff; border-radius: 24px; padding: 18px 18px 20px; box-shadow: 0 12px 28px rgba(109,40,217,.28);
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 52%, #7c3aed 100%);
+      color: #fff; border-radius: 24px; padding: 20px 18px 20px;
+      box-shadow: 0 14px 30px rgba(49, 46, 129, 0.28);
     }
     .icon-btn {
-      width: 34px; height: 34px; border-radius: 999px; border: none; background: rgba(255,255,255,.18);
-      color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px;
-      transition: transform .12s, background .15s;
+      width: 35px; height: 35px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.16); color: #fff; display: inline-flex; align-items: center;
+      justify-content: center; cursor: pointer; font-size: 15px; transition: transform .12s, background .15s;
     }
     .icon-btn:hover { background: rgba(255,255,255,.28); }
-    .icon-btn.on { background: #fff; color: #6d28d9; }
-    .card { background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 4px 18px rgba(109,40,217,.06); border: 1px solid #ede9fe; }
-    .inp {
-      width: 100%; border: 1px solid #e4dcf7; background: #faf8ff; border-radius: 14px; padding: 10px 12px;
-      font-size: 13px; outline: none; color: #1e1b2e;
+    .icon-btn.on { background: #fff; color: #4338ca; }
+    .card {
+      background: #ffffff; border-radius: 20px; padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05); border: 1px solid #e2e8f0;
     }
-    .inp:focus { border-color: #8b5cf6; background: #fff; }
+    .inp {
+      width: 100%; border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 13px; padding: 10px 12px;
+      font-size: 13px; font-weight: 500; outline: none; color: #0f172a; transition: border-color .15s, background .15s;
+    }
+    .inp::placeholder { color: #94a3b8; }
+    .inp:focus { border-color: #4f46e5; background: #ffffff; }
     .btn-pri {
-      background: linear-gradient(135deg, #7c3aed, #db2777); color: #fff; border: none; border-radius: 14px;
-      padding: 10px 14px; font-weight: 600; font-size: 13px; cursor: pointer;
+      background: linear-gradient(135deg, #4338ca, #6d28d9); color: #fff; border: none; border-radius: 13px;
+      padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.25);
     }
     .btn-soft {
-      background: #f3e8ff; color: #6d28d9; border: none; border-radius: 999px; padding: 6px 12px;
-      font-weight: 600; font-size: 12px; cursor: pointer;
+      background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 999px;
+      padding: 6px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
     }
-    .badge-unpaid { background: #fee2e2; color: #b91c1c; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-    .badge-paid { background: #dcfce7; color: #15803d; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .flow-group {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 14px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+    .flow-avatar {
+      width: 42px; height: 42px; border-radius: 999px; color: #fff; font-weight: 800; font-size: 16px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+    }
+    .tx-row-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: background .15s, border-color .15s;
+    }
+    .tx-row-card:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .tx-ico {
+      width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; flex-shrink: 0;
+    }
+    .tx-ico.in { background: #d1fae5; color: #047857; }
+    .tx-ico.out { background: #ffe4e6; color: #be123c; }
+    .badge-unpaid { background: #ffe4e6; color: #be123c; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: .02em; }
+    .badge-paid { background: #d1fae5; color: #047857; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: .02em; }
     .privacy-blur { filter: blur(6px); user-select: none; }
     .tabbar {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px;
-      background: rgba(255,255,255,.95); backdrop-filter: blur(12px); border-top: 1px solid #ede9fe;
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 4px); max-width: 436px;
+      background: rgba(255,255,255,.97); backdrop-filter: blur(12px); border-top: 1px solid #e2e8f0;
+      border-radius: 0 0 26px 26px;
       display: flex; justify-content: space-around; align-items: center; padding: 8px 10px 12px; z-index: 30;
     }
-    .tab-btn { border: none; background: transparent; color: #6b7280; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 10px; }
-    .tab-btn.active { color: #7c3aed; }
-    .mic-fab {
-      width: 54px; height: 54px; border-radius: 999px; border: none; margin-top: -22px;
-      background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; font-size: 22px;
-      box-shadow: 0 8px 20px rgba(124,58,237,.4); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    @media (max-width: 480px) {
+      .tabbar { bottom: 0; width: 100%; max-width: 100%; border-radius: 0; }
     }
+    .tab-btn { border: none; background: transparent; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 10px; }
+    .tab-btn.active { color: #4338ca; }
+    .mic-fab {
+      width: 56px; height: 56px; border-radius: 999px; border: 3px solid #fff; margin-top: -24px;
+      background: linear-gradient(135deg, #4338ca, #7c3aed); color: #fff; font-size: 23px;
+      box-shadow: 0 10px 24px rgba(67, 56, 202, 0.38); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .tabular-nums, .hero, .flow-group, .tx-row-card { font-variant-numeric: tabular-nums; }
     .modalbg {
       position: fixed; inset: 0; background: rgba(15,10,30,.52); backdrop-filter: blur(4px);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
@@ -63,8 +116,24 @@
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1e1b2e; color: #fff;
       padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; z-index: 80;
       opacity: 0; pointer-events: none; transition: opacity .2s;
+      display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 10px 24px rgba(15, 23, 42, .25);
     }
-    .toast.on { opacity: 1; }
+    .toast.on { opacity: 1; pointer-events: auto; }
+    .toast-undo {
+      background: #4f46e5; color: #fff; border: none; border-radius: 999px; padding: 3px 10px;
+      font-size: 11px; font-weight: 800; letter-spacing: .04em; cursor: pointer;
+    }
+    .quick-chip {
+      background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.24); color: #fff;
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+      transition: background .15s;
+    }
+    .quick-chip:hover { background: rgba(255,255,255,.28); }
+    .filter-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+      border: 1px solid #e2e8f0; background: #fff; color: #475569; transition: all .15s;
+    }
+    .filter-pill.active { background: #4338ca; color: #fff; border-color: #4338ca; }
   </style>
 </head>
 <body>
@@ -72,6 +141,7 @@
   <div id="modalbg" class="modalbg"><div id="modal" class="modal"></div></div>
   <div id="toast" class="toast"></div>
   <input id="csvInput" type="file" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain" class="hidden" />
+  <input id="jsonInput" type="file" accept=".json,application/json,text/plain" class="hidden" />
 
   <script>
     const KEY = 'money_flow_v3';
@@ -88,7 +158,11 @@
       unlocked: false,
       billFilter: 'all',
       gtFilter: 'all',
+      flowSearch: '',
+      flowDateFilter: 'all',
+      selectedFlowFilter: 'all',
       openFlowId: null,
+      expandedFlows: {},
       lastSummaryDate: '',
       summaryTime: '21:00',
       defaultWaPhone: '',
@@ -153,12 +227,27 @@
     const totalBal = () => state.flows.reduce((a, f) => a + bal(f.id), 0);
 
     let toastTimer;
-    function toast(msg) {
+    let lastUndoAction = null;
+    function toast(msg, undoFn = null) {
       const el = $('toast');
-      el.textContent = msg;
+      lastUndoAction = undoFn;
+      if (undoFn) {
+        el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="toast-undo" id="toastUndoBtn">UNDO</button>`;
+        const btn = $('toastUndoBtn');
+        if (btn) btn.onclick = () => {
+          if (lastUndoAction) {
+            const fn = lastUndoAction;
+            lastUndoAction = null;
+            fn();
+            el.classList.remove('on');
+          }
+        };
+      } else {
+        el.textContent = msg;
+      }
       el.classList.add('on');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+      toastTimer = setTimeout(() => { el.classList.remove('on'); lastUndoAction = null; }, undoFn ? 5000 : 2200);
     }
 
     function speak(text) {
@@ -470,10 +559,15 @@
     // Credit Flow Choice popup
     function promptCreditChoice(name, amt, note) {
       if (!state.flows.length) {
+        const prevState = JSON.stringify(state);
         const f = { id: uid('f'), name, color: 0 };
         state.flows.push(f);
         state.txns.unshift({ id: uid('t'), flowId: f.id, income: true, amount: amt, note, time: Date.now() });
-        save(); render(); toast(`Created ${name} & credited ${fmt(amt)}`);
+        save(); render();
+        toast(`Created "${name}" & credited ${fmt(amt)}`, () => {
+          state = JSON.parse(prevState);
+          save(); render(); toast('Flow creation undone!');
+        });
         return;
       }
       openModal(`
@@ -487,16 +581,37 @@
         <button class="w-full py-1.5 text-xs text-gray-500" onclick="closeModal()">Cancel</button>
       `);
       $('crNew').onclick = () => {
-        const f = { id: uid('f'), name, color: state.flows.length % COLORS.length };
-        state.flows.push(f);
-        state.txns.unshift({ id: uid('t'), flowId: f.id, income: true, amount: amt, note: note || name, time: Date.now() });
-        save(); closeModal(); render(); toast(`Created ${name} & credited`);
+        openModal(`
+          <h3 class="text-base font-bold text-slate-900 mb-1">Create "${esc(name)}" Flow?</h3>
+          <p class="text-xs text-slate-500 mb-4">This will add a new flow named <b>${esc(name)}</b> and credit <b>${fmt(amt)}</b>. You'll have 5 seconds to undo.</p>
+          <div class="flex gap-2">
+            <button class="btn-soft flex-1 py-2.5" id="cfAddCancel">Cancel</button>
+            <button class="btn-pri flex-1" id="cfAddOk">Yes, Create</button>
+          </div>
+        `);
+        $('cfAddCancel').onclick = () => promptCreditChoice(name, amt, note);
+        $('cfAddOk').onclick = () => {
+          const prevState = JSON.stringify(state);
+          const f = { id: uid('f'), name, color: state.flows.length % COLORS.length };
+          state.flows.push(f);
+          state.txns.unshift({ id: uid('t'), flowId: f.id, income: true, amount: amt, note: note || name, time: Date.now() });
+          save(); closeModal(); render();
+          toast(`Created "${name}" & credited`, () => {
+            state = JSON.parse(prevState);
+            save(); render(); toast('Flow creation undone!');
+          });
+        };
       };
       $('modal').querySelectorAll('[data-crflow]').forEach(btn => {
         btn.onclick = () => {
+          const prevState = JSON.stringify(state);
           const fid = btn.dataset.crflow;
           state.txns.unshift({ id: uid('t'), flowId: fid, income: true, amount: amt, note: note || name, time: Date.now() });
-          save(); closeModal(); render(); toast('Credited under existing flow');
+          save(); closeModal(); render();
+          toast('Credited under existing flow', () => {
+            state = JSON.parse(prevState);
+            save(); render(); toast('Credit undone!');
+          });
         };
       });
     }
@@ -505,54 +620,398 @@
     function runCommand(raw) {
       const text = raw.trim();
       if (!text) return;
+      const lower = text.toLowerCase();
+
+      // 1. Balance query handler (e.g. "balance", "salary balance", "total balance")
+      if (/\b(balance|bal|how much|left|remaining)\b/i.test(lower) || /இருப்பு|बैलेंस|బ్యాలెన్స్/.test(text)) {
+        const cleaned = lower.replace(/\b(what is|my|show|tell|check|total|current|the|balance|bal|how much|left|remaining|in|for|of)\b/gi, '').trim();
+        const matched = cleaned ? state.flows.find(f => f.name.toLowerCase().includes(cleaned) || cleaned.includes(f.name.toLowerCase())) : null;
+        if (matched) {
+          const b = bal(matched.id);
+          const fIn = state.txns.filter(t => t.flowId === matched.id && t.income).reduce((a, t) => a + t.amount, 0);
+          const fOut = state.txns.filter(t => t.flowId === matched.id && !t.income).reduce((a, t) => a + t.amount, 0);
+          const msg = `${matched.name} balance is ${fmt(b)}`;
+          speak(msg);
+          toast(msg);
+          openModal(`
+            <h3 class="text-base font-bold text-slate-900 mb-1">${esc(matched.name)} Balance</h3>
+            <div class="bg-purple-50 border border-purple-100 rounded-2xl p-4 text-center my-3">
+              <div class="text-3xl font-extrabold text-purple-900">${fmt(b)}</div>
+              <div class="text-xs font-semibold text-slate-500 mt-1">In <span class="text-emerald-600">${fmt(fIn)}</span> · Out <span class="text-rose-600">${fmt(fOut)}</span></div>
+            </div>
+            <button class="btn-pri w-full" onclick="closeModal()">Done</button>
+          `);
+        } else {
+          const tot = totalBal();
+          const msg = `Total balance is ${fmt(tot)}`;
+          speak(msg);
+          toast(msg);
+          openModal(`
+            <h3 class="text-base font-bold text-slate-900 mb-1">Total Balance</h3>
+            <div class="bg-purple-50 border border-purple-100 rounded-2xl p-4 text-center my-3">
+              <div class="text-3xl font-extrabold text-purple-900">${fmt(tot)}</div>
+              <div class="text-xs font-semibold text-slate-500 mt-1">${state.flows.length} Flow(s)</div>
+            </div>
+            <div class="space-y-1.5 max-h-40 overflow-y-auto mb-3">
+              ${state.flows.map(f => `
+                <div class="flex items-center justify-between text-xs bg-slate-50 rounded-xl px-3 py-2">
+                  <span class="font-bold text-slate-700">${esc(f.name)}</span>
+                  <span class="font-extrabold ${bal(f.id) >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmt(bal(f.id))}</span>
+                </div>`).join('')}
+            </div>
+            <button class="btn-pri w-full" onclick="closeModal()">Done</button>
+          `);
+        }
+        return;
+      }
+
       const amtMatch = text.match(/(\d+(?:\.\d+)?)/);
       const amt = amtMatch ? parseFloat(amtMatch[1]) : 0;
-      if (!amt) return toast('Include an amount (e.g. "credit bonus 5000")');
-      const lower = text.toLowerCase();
+      if (!amt) return toast('Include an amount (e.g. "credit bonus 5000") or ask "balance"');
       const nameClean = text.replace(/credit|income|add|expense|debit|spend|deduct|\d+(?:\.\d+)?/gi, '').trim() || 'Entry';
-      if (/(credit|income|salary|received)/i.test(lower)) {
-        const existing = state.flows.find(f => f.name.toLowerCase() === nameClean.toLowerCase());
-        if (existing) {
-          state.txns.unshift({ id: uid('t'), flowId: existing.id, income: true, amount: amt, note: nameClean, time: Date.now() });
-          save(); render(); toast(`Credited ${fmt(amt)} to ${existing.name}`);
-          speak(`Credited ${amt} to ${existing.name}`);
-        } else {
-          promptCreditChoice(nameClean, amt, nameClean);
-        }
-      } else {
-        if (!state.flows.length) return toast('Create a flow first');
-        openModal(`
-          <h3 class="text-base font-bold text-gray-900">Deduct ${fmt(amt)}</h3>
-          <p class="text-xs text-gray-500 mt-1 mb-3">Which flow for <b>${esc(nameClean)}</b>?</p>
-          <div class="space-y-1.5 mb-3">
-            ${state.flows.map(f => `<button class="btn-soft w-full text-left py-2 px-3 flex justify-between" data-dflow="${f.id}"><span>${esc(f.name)}</span><span>${fmt(bal(f.id))}</span></button>`).join('')}
-          </div>
-          <button class="w-full py-1.5 text-xs text-gray-500" onclick="closeModal()">Cancel</button>
-        `);
-        $('modal').querySelectorAll('[data-dflow]').forEach(btn => {
-          btn.onclick = () => {
-            state.txns.unshift({ id: uid('t'), flowId: btn.dataset.dflow, income: false, amount: amt, note: nameClean, time: Date.now() });
-            save(); closeModal(); render(); toast(`Saved ${fmt(amt)} expense`);
-            speak(`Saved ${amt} expense`);
-          };
-        });
+      const isIncome = /\b(credit|income|add|salary|bonus|deposit|received)\b/i.test(lower);
+
+      if (isIncome) {
+        promptCreditChoice(nameClean, amt, nameClean);
+        return;
       }
+
+      if (!state.flows.length) {
+        const f = { id: uid('f'), name: 'General', color: 0 };
+        state.flows.push(f);
+        state.txns.unshift({ id: uid('t'), flowId: f.id, income: false, amount: amt, note: nameClean, time: Date.now() });
+        save(); render(); toast(`Deducted ${fmt(amt)} from General`);
+        speak(`Deducted ${amt} rupees for ${nameClean}`);
+        return;
+      }
+
+      if (state.flows.length === 1) {
+        const f = state.flows[0];
+        state.txns.unshift({ id: uid('t'), flowId: f.id, income: false, amount: amt, note: nameClean, time: Date.now() });
+        save(); render(); toast(`Deducted ${fmt(amt)} from ${f.name}`);
+        speak(`Deducted ${amt} rupees for ${nameClean}`);
+        return;
+      }
+
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900">Deduct ${fmt(amt)}</h3>
+        <p class="text-xs text-slate-500 mt-1 mb-3">Choose which flow to deduct <b>${esc(nameClean)}</b> from:</p>
+        <div class="space-y-1.5 max-h-48 overflow-y-auto mb-3">
+          ${state.flows.map(f => `<button class="btn-soft w-full text-left py-2.5 px-3 flex justify-between" data-dedflow="${f.id}"><span>${esc(f.name)}</span><span>${fmt(bal(f.id))}</span></button>`).join('')}
+        </div>
+        <button class="w-full py-1.5 text-xs text-slate-500" onclick="closeModal()">Cancel</button>
+      `);
+      $('modal').querySelectorAll('[data-dedflow]').forEach(btn => {
+        btn.onclick = () => {
+          const fid = btn.dataset.dedflow;
+          const f = state.flows.find(x => x.id === fid);
+          state.txns.unshift({ id: uid('t'), flowId: fid, income: false, amount: amt, note: nameClean, time: Date.now() });
+          save(); closeModal(); render(); toast(`Deducted ${fmt(amt)} from ${f ? f.name : ''}`);
+          speak(`Deducted ${amt} rupees for ${nameClean}`);
+        };
+      });
     }
 
     function startVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return toast('Voice not supported here — type below!');
+      if (!SR) return toast('Voice not supported on this browser');
       try {
         const rec = new SR();
         rec.lang = 'en-IN';
+        rec.interimResults = false;
         toast('Listening...');
-        rec.onresult = e => runCommand(e.results[0][0].transcript);
-        rec.onerror = () => toast('Could not hear, try again');
+        rec.onresult = e => {
+          const transcript = e.results[0][0].transcript;
+          runCommand(transcript);
+        };
+        rec.onerror = () => toast('Could not hear you. Try again.');
         rec.start();
       } catch (e) {
-        toast('Mic unavailable');
+        toast('Voice error. Try typing.');
       }
     }
+
+    // Edit & Delete Transaction
+    function editTx(id) {
+      const t = state.txns.find(x => x.id === id);
+      if (!t) return;
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900 mb-3">Edit Transaction</h3>
+        <label class="text-[11px] font-semibold text-slate-500">Description / Note</label>
+        <input id="etNote" class="inp mb-2" value="${esc(t.note || '')}" placeholder="e.g. Tea, Purchase" />
+        <div class="grid grid-cols-2 gap-2 mb-2">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Amount (₹)</label>
+            <input id="etAmt" class="inp" type="number" step="0.01" value="${t.amount}" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Type</label>
+            <select id="etType" class="inp">
+              <option value="expense" ${!t.income ? 'selected' : ''}>Expense (-)</option>
+              <option value="income" ${t.income ? 'selected' : ''}>Credit (+)</option>
+            </select>
+          </div>
+        </div>
+        <label class="text-[11px] font-semibold text-slate-500">Flow</label>
+        <select id="etFlow" class="inp mb-4">
+          ${state.flows.map(f => `<option value="${f.id}" ${f.id === t.flowId ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
+        </select>
+        <div class="flex gap-2">
+          <button class="btn-soft flex-1 py-2.5" onclick="closeModal()">Cancel</button>
+          <button class="btn-pri flex-1" id="etSave">Save</button>
+        </div>
+      `);
+      $('etSave').onclick = () => {
+        const amt = parseFloat($('etAmt').value);
+        if (!amt || amt <= 0) return toast('Enter a valid amount');
+        t.note = $('etNote').value.trim();
+        t.amount = amt;
+        t.income = $('etType').value === 'income';
+        t.flowId = $('etFlow').value;
+        save(); closeModal(); render(); toast('Transaction updated');
+      };
+    }
+
+    function deleteTx(id) {
+      const idx = state.txns.findIndex(t => t.id === id);
+      if (idx < 0) return;
+      const removed = state.txns[idx];
+      state.txns.splice(idx, 1);
+      save(); render();
+      toast('Transaction deleted', () => {
+        state.txns.splice(idx, 0, removed);
+        save(); render(); toast('Restored!');
+      });
+    }
+
+    function deleteFlowConfirm(fid) {
+      const f = state.flows.find(x => x.id === fid);
+      if (!f) return;
+      const txnCount = state.txns.filter(t => t.flowId === fid).length;
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900 mb-1">Delete "${esc(f.name)}"?</h3>
+        <p class="text-xs text-slate-500 mb-4">This will remove the flow and its <b>${txnCount}</b> transaction(s). You'll have 5 seconds to undo.</p>
+        <div class="flex gap-2">
+          <button class="btn-soft flex-1 py-2.5" id="cfDelCancel">Cancel</button>
+          <button class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm" id="cfDelOk">Yes, Delete</button>
+        </div>
+      `);
+      $('cfDelCancel').onclick = closeModal;
+      $('cfDelOk').onclick = () => {
+        const fIdx = state.flows.findIndex(x => x.id === fid);
+        const removedFlow = f;
+        const removedTxns = state.txns.filter(t => t.flowId === fid);
+        state.flows = state.flows.filter(x => x.id !== fid);
+        state.txns = state.txns.filter(t => t.flowId !== fid);
+        save(); closeModal(); render();
+        toast(`Deleted "${removedFlow.name}"`, () => {
+          state.flows.splice(fIdx, 0, removedFlow);
+          state.txns = [...removedTxns, ...state.txns];
+          save(); render(); toast('Flow restored!');
+        });
+      };
+    }
+
+    function promptResetMenu() {
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900 mb-1">🔄 Reset Data</h3>
+        <p class="text-xs text-slate-500 mb-3">Choose whether to reset <b>all app data</b> or just a <b>particular flow</b>'s transactions:</p>
+        <button class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm mb-3" id="rstAllBtn">Reset All Data</button>
+        <div class="text-[11px] font-semibold text-slate-400 uppercase mb-1.5">Or reset a particular flow:</div>
+        <div class="space-y-1.5 max-h-40 overflow-y-auto mb-3">
+          ${state.flows.length ? state.flows.map(f => {
+            const cnt = state.txns.filter(t => t.flowId === f.id).length;
+            return `<button class="btn-soft w-full text-left py-2 px-3 flex justify-between items-center" data-rstflow="${f.id}">
+              <span class="truncate">${esc(f.name)}</span>
+              <span class="text-[10px] font-semibold text-slate-500 shrink-0 ml-2">${cnt} txns · ${fmt(bal(f.id))}</span>
+            </button>`;
+          }).join('') : '<div class="text-xs text-slate-400 text-center py-2">No flows available.</div>'}
+        </div>
+        <button class="w-full py-1.5 text-xs font-semibold text-slate-500" onclick="closeModal()">Cancel</button>
+      `);
+      $('rstAllBtn').onclick = () => {
+        openModal(`
+          <h3 class="text-base font-bold text-rose-700 mb-1">Reset All Data?</h3>
+          <p class="text-xs text-slate-500 mb-4">This will clear <b>${state.flows.length}</b> flow(s), <b>${state.txns.length}</b> transaction(s), <b>${state.bills.length}</b> bill(s), and <b>${state.givenTaken.length}</b> Given &amp; Taken entry(s). You'll have 5 seconds to undo.</p>
+          <div class="flex gap-2">
+            <button class="btn-soft flex-1 py-2.5" id="rstAllCancel">Cancel</button>
+            <button class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm" id="rstAllOk">Yes, Reset All</button>
+          </div>
+        `);
+        $('rstAllCancel').onclick = promptResetMenu;
+        $('rstAllOk').onclick = () => {
+          const prevState = JSON.stringify(state);
+          const fresh = defaultState();
+          state = Object.assign(fresh, {
+            pin: state.pin,
+            unlocked: state.unlocked,
+            summaryTime: state.summaryTime,
+            defaultWaPhone: state.defaultWaPhone,
+            defaultEmail: state.defaultEmail
+          });
+          save(); closeModal(); render();
+          toast('All data reset', () => {
+            state = JSON.parse(prevState);
+            save(); render(); toast('All data restored!');
+          });
+        };
+      };
+      $('modal').querySelectorAll('[data-rstflow]').forEach(btn => {
+        btn.onclick = () => {
+          const fid = btn.dataset.rstflow;
+          const f = state.flows.find(x => x.id === fid);
+          if (!f) return;
+          const cnt = state.txns.filter(t => t.flowId === fid).length;
+          openModal(`
+            <h3 class="text-base font-bold text-slate-900 mb-1">Reset "${esc(f.name)}"?</h3>
+            <p class="text-xs text-slate-500 mb-4">This will clear all <b>${cnt}</b> transaction(s) in <b>${esc(f.name)}</b> and reset its balance to ₹0.00. The flow itself will remain. You'll have 5 seconds to undo.</p>
+            <div class="flex gap-2">
+              <button class="btn-soft flex-1 py-2.5" id="rstFlowCancel">Cancel</button>
+              <button class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm" id="rstFlowOk">Yes, Reset Flow</button>
+            </div>
+          `);
+          $('rstFlowCancel').onclick = promptResetMenu;
+          $('rstFlowOk').onclick = () => {
+            const removedTxns = state.txns.filter(t => t.flowId === fid);
+            state.txns = state.txns.filter(t => t.flowId !== fid);
+            save(); closeModal(); render();
+            toast(`"${f.name}" reset to ₹0.00`, () => {
+              state.txns = [...removedTxns, ...state.txns];
+              save(); render(); toast(`"${f.name}" restored!`);
+            });
+          };
+        };
+      });
+    }
+
+    function manageFlow(fid) {
+      const f = state.flows.find(x => x.id === fid);
+      if (!f) return;
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900 mb-3">Manage Flow</h3>
+        <label class="text-[11px] font-semibold text-slate-500">Flow Name</label>
+        <input id="mfName" class="inp mb-4" value="${esc(f.name)}" placeholder="Flow name" />
+        <div class="flex gap-2 mb-2">
+          <button class="btn-soft flex-1 py-2.5" onclick="closeModal()">Cancel</button>
+          <button class="btn-pri flex-1" id="mfSave">Save Name</button>
+        </div>
+        <button class="w-full py-2 text-xs font-bold text-rose-600 bg-rose-50 rounded-xl border border-rose-100" id="mfDel">Delete Flow &amp; Transactions</button>
+      `);
+      $('mfSave').onclick = () => {
+        const name = $('mfName').value.trim();
+        if (!name) return toast('Enter a valid name');
+        f.name = name;
+        save(); closeModal(); render(); toast('Flow renamed');
+      };
+      $('mfDel').onclick = () => {
+        const txnCount = state.txns.filter(t => t.flowId === fid).length;
+        openModal(`
+          <h3 class="text-base font-bold text-slate-900 mb-1">Delete "${esc(f.name)}"?</h3>
+          <p class="text-xs text-slate-500 mb-4">This will remove the flow and its <b>${txnCount}</b> transaction(s). You'll have 5 seconds to undo.</p>
+          <div class="flex gap-2">
+            <button class="btn-soft flex-1 py-2.5" id="cfCancel">Cancel</button>
+            <button class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm" id="cfDelete">Yes, Delete</button>
+          </div>
+        `);
+        $('cfCancel').onclick = () => manageFlow(fid);
+        $('cfDelete').onclick = () => {
+          const fIdx = state.flows.findIndex(x => x.id === fid);
+          const removedFlow = f;
+          const removedTxns = state.txns.filter(t => t.flowId === fid);
+          state.flows = state.flows.filter(x => x.id !== fid);
+          state.txns = state.txns.filter(t => t.flowId !== fid);
+          save(); closeModal(); render();
+          toast(`Deleted "${removedFlow.name}"`, () => {
+            state.flows.splice(fIdx, 0, removedFlow);
+            state.txns = [...removedTxns, ...state.txns];
+            save(); render(); toast('Flow restored!');
+          });
+        };
+      };
+    }
+
+    function editGT(id) {
+      const g = state.givenTaken.find(x => x.id === id);
+      if (!g) return;
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900 mb-3">Edit Given &amp; Taken</h3>
+        <label class="text-[11px] font-semibold text-slate-500">Person Name</label>
+        <input id="egName" class="inp mb-2" value="${esc(g.name)}" />
+        <div class="grid grid-cols-2 gap-2 mb-2">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Amount (₹)</label>
+            <input id="egAmt" class="inp" type="number" value="${g.amount}" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Status</label>
+            <select id="egTaken" class="inp">
+              <option value="0" ${!g.taken ? 'selected' : ''}>Untaken</option>
+              <option value="1" ${g.taken ? 'selected' : ''}>Taken</option>
+            </select>
+          </div>
+        </div>
+        <label class="text-[11px] font-semibold text-slate-500">Reason</label>
+        <input id="egReason" class="inp mb-4" value="${esc(g.reason || '')}" placeholder="e.g. Loan" />
+        <div class="flex gap-2">
+          <button class="btn-soft flex-1 py-2.5" onclick="closeModal()">Cancel</button>
+          <button class="btn-pri flex-1" id="egSave">Save</button>
+        </div>
+      `);
+      $('egSave').onclick = () => {
+        const amt = parseFloat($('egAmt').value);
+        if (!amt || amt <= 0) return toast('Enter a valid amount');
+        g.name = $('egName').value.trim() || g.name;
+        g.amount = amt;
+        g.reason = $('egReason').value.trim();
+        g.taken = $('egTaken').value === '1';
+        save(); closeModal(); render(); toast('Entry updated');
+      };
+    }
+
+    function exportJSON() {
+      const payload = { ...state, unlocked: false };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'money-flow-full-backup.json';
+      a.click();
+      toast('Full JSON backup exported');
+    }
+
+    $('jsonInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.flows)) {
+            return toast('Invalid JSON backup file');
+          }
+          openModal(`
+            <h3 class="text-base font-bold text-slate-900 mb-1">Restore JSON Backup?</h3>
+            <p class="text-xs text-slate-500 mb-4">Import <b>${parsed.flows.length}</b> flow(s) and <b>${(parsed.txns || []).length}</b> transaction(s) from <b>${esc(file.name)}</b>? You'll have 5 seconds to undo.</p>
+            <div class="flex gap-2">
+              <button class="btn-soft flex-1 py-2.5" onclick="closeModal()">Cancel</button>
+              <button class="btn-pri flex-1" id="cfJsonImp">Yes, Import</button>
+            </div>
+          `);
+          $('cfJsonImp').onclick = () => {
+            const prevState = JSON.stringify(state);
+            state = Object.assign(defaultState(), parsed, { unlocked: true });
+            save(); closeModal(); render();
+            toast('Full backup restored!', () => {
+              state = JSON.parse(prevState);
+              save(); render(); toast('Import undone!');
+            });
+          };
+        } catch (err) {
+          toast('Could not read JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
 
     // Reminder Bills actions
     function editBill(id) {
@@ -662,50 +1121,66 @@
         const lines = String(reader.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
         if (lines.length < 2) return toast('CSV file is empty');
 
-        const header = parseCsvLine(lines[0]).map(h => h.toLowerCase());
-        const idx = (names) => header.findIndex(h => names.some(n => h.includes(n)));
+        openModal(`
+          <h3 class="text-base font-bold text-slate-900 mb-1">Import CSV Data?</h3>
+          <p class="text-xs text-slate-500 mb-4">Found <b>${lines.length - 1}</b> row(s) in <b>${esc(file.name)}</b>. Add them to Money Flow? You'll have 5 seconds to undo.</p>
+          <div class="flex gap-2">
+            <button class="btn-soft flex-1 py-2.5" onclick="closeModal()">Cancel</button>
+            <button class="btn-pri flex-1" id="cfCsvImp">Yes, Import</button>
+          </div>
+        `);
 
-        const iFlow = idx(['flow', 'category', 'account', 'wallet']);
-        const iType = idx(['type', 'kind', 'mode']);
-        const iAmt = idx(['amount', 'amt', 'value', 'price']);
-        const iNote = idx(['note', 'desc', 'detail', 'reason', 'remark']);
-        const iDate = idx(['date', 'time', 'created']);
+        $('cfCsvImp').onclick = () => {
+          const prevState = JSON.stringify(state);
+          const header = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+          const idx = (names) => header.findIndex(h => names.some(n => h.includes(n)));
 
-        let added = 0;
-        lines.slice(1).forEach(line => {
-          const cols = parseCsvLine(line);
-          if (cols.length < 2) return;
+          const iFlow = idx(['flow', 'category', 'account', 'wallet']);
+          const iType = idx(['type', 'kind', 'mode']);
+          const iAmt = idx(['amount', 'amt', 'value', 'price']);
+          const iNote = idx(['note', 'desc', 'detail', 'reason', 'remark']);
+          const iDate = idx(['date', 'time', 'created']);
 
-          const fName = (iFlow >= 0 ? cols[iFlow] : cols[0]) || 'Imported';
-          const typeStr = (iType >= 0 ? cols[iType] : cols[1]) || '';
-          const rawAmt = (iAmt >= 0 ? cols[iAmt] : cols[2]) || '';
-          const note = (iNote >= 0 ? cols[iNote] : cols[3]) || '';
-          const dateStr = (iDate >= 0 ? cols[iDate] : cols[4]) || '';
+          let added = 0;
+          lines.slice(1).forEach(line => {
+            const cols = parseCsvLine(line);
+            if (cols.length < 2) return;
 
-          const cleanedAmt = String(rawAmt).replace(/[₹$,\s+]/g, '');
-          const amount = Math.abs(parseFloat(cleanedAmt));
-          if (!amount || isNaN(amount)) return;
+            const fName = (iFlow >= 0 ? cols[iFlow] : cols[0]) || 'Imported';
+            const typeStr = (iType >= 0 ? cols[iType] : cols[1]) || '';
+            const rawAmt = (iAmt >= 0 ? cols[iAmt] : cols[2]) || '';
+            const note = (iNote >= 0 ? cols[iNote] : cols[3]) || '';
+            const dateStr = (iDate >= 0 ? cols[iDate] : cols[4]) || '';
 
-          let flow = state.flows.find(x => x.name.toLowerCase() === fName.toLowerCase());
-          if (!flow) {
-            flow = { id: uid('f'), name: fName, color: state.flows.length % COLORS.length };
-            state.flows.push(flow);
-          }
+            const cleanedAmt = String(rawAmt).replace(/[₹$,\s+]/g, '');
+            const amount = Math.abs(parseFloat(cleanedAmt));
+            if (!amount || isNaN(amount)) return;
 
-          const isIncome = /credit|income|in|salary|deposit|\+/i.test(typeStr) ||
-            (!/debit|expense|out|spend/i.test(typeStr) && String(rawAmt).trim().startsWith('+'));
+            let flow = state.flows.find(x => x.name.toLowerCase() === fName.toLowerCase());
+            if (!flow) {
+              flow = { id: uid('f'), name: fName, color: state.flows.length % COLORS.length };
+              state.flows.push(flow);
+            }
 
-          state.txns.unshift({
-            id: uid('t'),
-            flowId: flow.id,
-            income: isIncome,
-            amount,
-            note,
-            time: Date.parse(dateStr) || Date.now()
+            const isIncome = /credit|income|in|salary|deposit|\+/i.test(typeStr) ||
+              (!/debit|expense|out|spend/i.test(typeStr) && String(rawAmt).trim().startsWith('+'));
+
+            state.txns.unshift({
+              id: uid('t'),
+              flowId: flow.id,
+              income: isIncome,
+              amount,
+              note,
+              time: Date.parse(dateStr) || Date.now()
+            });
+            added++;
           });
-          added++;
-        });
-        save(); render(); toast(`Imported ${added} transaction(s)`);
+          save(); closeModal(); render();
+          toast(`Imported ${added} transaction(s)`, () => {
+            state = JSON.parse(prevState);
+            save(); render(); toast('CSV import undone!');
+          });
+        };
       };
       reader.readAsText(file);
       e.target.value = '';
@@ -735,7 +1210,39 @@
       const filteredBills = state.bills.filter(b => state.billFilter === 'all' || (b.freq || 'monthly') === state.billFilter);
       const filteredGT = state.givenTaken.filter(g => state.gtFilter === 'all' || (state.gtFilter === 'taken' ? g.taken : !g.taken));
 
+      const todayKey = periodKey('daily');
+      const weekKey = periodKey('weekly');
+      const monthKey = periodKey('monthly');
+      const todayTxns = state.txns.filter(t => periodKey('daily', new Date(t.time)) === todayKey);
+      const todayIn = todayTxns.filter(t => t.income).reduce((a, t) => a + t.amount, 0);
+      const todayOut = todayTxns.filter(t => !t.income).reduce((a, t) => a + t.amount, 0);
+      const unpaidBills = state.bills.filter(b => !isBillPaid(b));
+      const unpaidSum = unpaidBills.reduce((a, b) => a + b.amount, 0);
+
+      const searchQ = (state.flowSearch || '').trim().toLowerCase();
+      const matchDate = t => {
+        if (state.flowDateFilter === 'today') return periodKey('daily', new Date(t.time)) === todayKey;
+        if (state.flowDateFilter === 'week') return periodKey('weekly', new Date(t.time)) === weekKey;
+        if (state.flowDateFilter === 'month') return periodKey('monthly', new Date(t.time)) === monthKey;
+        return true;
+      };
+      const allFilteredTxns = state.txns.filter(t => {
+        if (!matchDate(t)) return false;
+        if (!searchQ) return true;
+        const f = state.flows.find(x => x.id === t.flowId);
+        return (t.note || '').toLowerCase().includes(searchQ) || (f && f.name.toLowerCase().includes(searchQ));
+      });
+      const ratioIn = allFilteredTxns.filter(t => t.income).reduce((a, t) => a + t.amount, 0);
+      const ratioOut = allFilteredTxns.filter(t => !t.income).reduce((a, t) => a + t.amount, 0);
+      const ratioTot = ratioIn + ratioOut;
+      const inPct = ratioTot > 0 ? Math.round((ratioIn / ratioTot) * 100) : 0;
+      const outPct = ratioTot > 0 ? 100 - inPct : 0;
+
       let html = `
+        <div class="app-border-bar">
+          <span>Money Flow · Voice Expense</span>
+          <span class="flex items-center gap-1.5"><span class="status-dot"></span>Secure</span>
+        </div>
         <div class="px-4 pt-4">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -751,24 +1258,39 @@
               <div class="flex gap-1.5 items-center">
                 <button class="icon-btn" data-a="daily9pm" title="${formatSummaryTimeLabel(state.summaryTime)} Daily Summary (WhatsApp / Email)">🌙</button>
                 <button class="icon-btn" data-a="shareMenu" title="Share via WhatsApp / SMS">📤</button>
+                <button class="icon-btn" data-a="resetMenu" title="Reset All or Flow Data">🔄</button>
                 <button class="icon-btn ${state.pin ? 'on' : ''}" data-a="pinSetup" title="App Lock PIN">🔒</button>
                 <button class="icon-btn ${state.speakOn ? 'on' : ''}" data-a="toggleSpeak" title="Voice Feedback">🔊</button>
                 <button class="icon-btn" data-a="togglePrivacy" title="Privacy Mode">${state.privacy ? '🙈' : '👁️'}</button>
               </div>
             </div>
             <div class="text-3xl font-extrabold tracking-tight ${state.privacy ? 'privacy-blur' : ''}">${fmt(totalBal())}</div>
+            <div class="mt-2 bg-white/15 border border-white/15 rounded-xl px-3 py-1.5 text-[11px] font-semibold flex items-center justify-between flex-wrap gap-1 ${state.privacy ? 'privacy-blur' : ''}">
+              <span>Today: <b class="text-emerald-300">+${fmt(todayIn)}</b> · <b class="text-rose-200">-${fmt(todayOut)}</b></span>
+              <span>Bills: <b>${fmt(unpaidSum)}</b></span>
+            </div>
             <div class="mt-3 flex gap-2">
               <input id="quickCmd" class="flex-1 bg-white/20 text-white placeholder-white/75 rounded-xl px-3 py-2 text-xs outline-none border border-white/20" placeholder='Try: "credit bonus 5000" or "tea 20"' />
               <button class="bg-white text-purple-700 font-bold text-xs px-3 rounded-xl" id="quickCmdBtn">Go</button>
+            </div>
+            <div class="mt-2 flex gap-1.5 flex-wrap">
+              <button type="button" class="quick-chip" data-qchip="tea 20">Tea ₹20</button>
+              <button type="button" class="quick-chip" data-qchip="auto 50">Auto ₹50</button>
+              <button type="button" class="quick-chip" data-qchip="lunch 120">Lunch ₹120</button>
             </div>
           </div>`;
 
       if (state.tab === 0) {
         html += `
           <div class="card mb-4">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-bold text-gray-900">Reminder bill details</h2>
-              <select class="btn-soft py-1 px-2.5 text-[11px]" data-a="billFilter">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <h2 class="text-sm font-bold text-gray-900 truncate">Reminder bill details</h2>
+                ${state.bills.length ? (unpaidBills.length === 0
+                  ? '<span class="badge-paid shrink-0">All cleared 🎉</span>'
+                  : `<span class="badge-unpaid shrink-0">${unpaidBills.length} unpaid · ${fmt(unpaidSum)}</span>`) : ''}
+              </div>
+              <select class="btn-soft py-1 px-2.5 text-[11px] shrink-0" data-a="billFilter">
                 ${['all','daily','weekly','monthly','yearly'].map(v => `<option value="${v}" ${state.billFilter===v?'selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}
               </select>
             </div>
@@ -833,45 +1355,98 @@
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
                     <button class="${g.taken ? 'badge-paid' : 'badge-unpaid'} border-0 cursor-pointer py-1" data-toggt="${g.id}">${g.taken ? '✓ Taken' : 'Untaken'}</button>
-                    <button class="text-sm px-1 text-gray-400" data-delgt="${g.id}">🗑️</button>
+                    <button class="text-sm px-1" data-editgt="${g.id}" title="Edit">✏️</button>
+                    <button class="text-sm px-1 text-gray-400" data-delgt="${g.id}" title="Delete">🗑️</button>
                   </div>
                 </div>`).join('') : '<div class="text-xs text-gray-400 text-center py-3">No entries yet.</div>'}
             </div>
           </div>`;
       } else {
         html += `
-          <div class="card mb-4">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-bold text-gray-900">Your Flows</h2>
-              <div class="flex gap-1.5">
-                <button class="btn-soft py-1.5 px-3 text-[11px]" id="expCsvBtn">Export CSV</button>
-                <button class="btn-soft py-1.5 px-3 text-[11px]" id="impCsvBtn">Import CSV</button>
+          <div class="flex items-center justify-between gap-2 mb-2.5 px-0.5">
+            <h2 class="text-sm font-extrabold text-slate-900">Your Flows</h2>
+            <div class="flex gap-1.5">
+              <button class="btn-soft py-1 px-2.5 text-[11px]" id="expCsvBtn">CSV Out</button>
+              <button class="btn-soft py-1 px-2.5 text-[11px]" id="impCsvBtn">CSV In</button>
+              <button class="btn-soft py-1 px-2.5 text-[11px]" id="expJsonBtn" title="Full JSON Backup">JSON ⬇</button>
+              <button class="btn-soft py-1 px-2.5 text-[11px]" id="impJsonBtn" title="Restore JSON Backup">JSON ⬆</button>
+            </div>
+          </div>
+          <div class="card mb-3 space-y-2.5">
+            <input id="flowSearchInp" class="inp py-2 text-xs" placeholder="🔍 Search notes or flows..." value="${esc(state.flowSearch || '')}" />
+            <div class="flex items-center gap-2">
+              <label for="flowSelectFilter" class="text-[11px] font-bold text-slate-500 shrink-0">Flow:</label>
+              <select id="flowSelectFilter" class="inp py-1.5 text-xs font-semibold">
+                <option value="all" ${(state.selectedFlowFilter || 'all') === 'all' ? 'selected' : ''}>All Flows (${state.flows.length})</option>
+                ${state.flows.map(f => `<option value="${f.id}" ${state.selectedFlowFilter === f.id ? 'selected' : ''}>${esc(f.name)} — ${fmt(bal(f.id))}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex gap-1.5 flex-wrap">
+              ${[['all','All'],['today','Today'],['week','This Week'],['month','Month']].map(([v, lbl]) => `
+                <button type="button" class="filter-pill ${state.flowDateFilter===v?'active':''}" data-fdate="${v}">${lbl}</button>
+              `).join('')}
+            </div>
+            <div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex">
+                <div style="width:${inPct}%" class="bg-emerald-500 h-full transition-all"></div>
+                <div style="width:${outPct}%" class="bg-rose-500 h-full transition-all"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-semibold mt-1.5 ${state.privacy ? 'privacy-blur' : ''}">
+                <span class="text-emerald-700">Income: ${fmt(ratioIn)} (${inPct}%)</span>
+                <span class="text-rose-700">Expense: ${fmt(ratioOut)} (${outPct}%)</span>
               </div>
             </div>
-            <div class="space-y-2 mb-4">
-              ${state.flows.map(f => `
-                <div class="rounded-2xl p-3.5 text-white flex items-center justify-between" style="background:linear-gradient(135deg,${COLORS[f.color % COLORS.length][0]},${COLORS[f.color % COLORS.length][1]})">
-                  <div>
-                    <div class="text-xs font-bold opacity-90">${esc(f.name)}</div>
-                    <div class="text-lg font-extrabold ${state.privacy ? 'privacy-blur' : ''}">${fmt(bal(f.id))}</div>
-                  </div>
-                  <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold">${state.txns.filter(t => t.flowId === f.id).length} txns</span>
-                </div>`).join('')}
-            </div>
-            <h3 class="text-xs font-bold text-gray-500 uppercase mb-2">Recent Transactions</h3>
-            <div class="divide-y divide-purple-50">
-              ${state.txns.slice(0, 15).map(t => {
-                const f = state.flows.find(x => x.id === t.flowId);
-                return `
-                  <div class="py-2 flex items-center justify-between text-xs">
-                    <div>
-                      <div class="font-semibold text-gray-900">${esc(t.note || (t.income ? 'Credit' : 'Expense'))}</div>
-                      <div class="text-[10px] text-gray-400">${esc(f ? f.name : '')} · ${new Date(t.time).toLocaleDateString()}</div>
+          </div>
+          <div class="space-y-4 mb-4">
+            ${state.flows.length ? state.flows.map(f => {
+              if (state.selectedFlowFilter && state.selectedFlowFilter !== 'all' && f.id !== state.selectedFlowFilter) return '';
+              const fTxns = allFilteredTxns.filter(t => t.flowId === f.id);
+              if (searchQ && !fTxns.length && !f.name.toLowerCase().includes(searchQ)) return '';
+              const fIn = fTxns.filter(t => t.income).reduce((a, t) => a + t.amount, 0);
+              const fOut = fTxns.filter(t => !t.income).reduce((a, t) => a + t.amount, 0);
+              const fBal = fIn - fOut;
+              const isOpen = !!state.expandedFlows[f.id] || !!searchQ;
+              const c = COLORS[f.color % COLORS.length];
+              return `
+                <div class="flow-group">
+                  <div class="w-full flex items-center justify-between gap-2">
+                    <button type="button" class="flex-1 flex items-center gap-3 min-w-0 text-left cursor-pointer" data-togflow="${f.id}">
+                      <div class="flow-avatar" style="background:linear-gradient(135deg,${c[0]},${c[1]})">${esc((f.name[0] || 'F').toUpperCase())}</div>
+                      <div class="min-w-0">
+                        <div class="text-sm font-extrabold text-slate-900 truncate">${esc(f.name)}</div>
+                        <div class="text-[11px] font-medium text-slate-500">In ${fmt(fIn)} · Out ${fmt(fOut)} · ${fTxns.length} txns</div>
+                      </div>
+                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="text-sm font-extrabold text-slate-900 ${state.privacy ? 'privacy-blur' : ''}">${fmt(fBal)}</span>
+                      <button type="button" class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[11px]" data-mflow="${f.id}" title="Rename / Edit Flow">✏️</button>
+                      <button type="button" class="w-6 h-6 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-[11px]" data-delflow="${f.id}" title="Delete Flow">🗑️</button>
+                      <button type="button" class="w-6 h-6 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center text-xs font-bold transition-transform ${isOpen ? 'rotate-180' : ''}" data-togflow="${f.id}">▾</button>
                     </div>
-                    <div class="font-bold ${t.income ? 'text-green-600' : 'text-red-500'} ${state.privacy ? 'privacy-blur' : ''}">${t.income ? '+' : '-'}${fmt(t.amount)}</div>
-                  </div>`;
-              }).join('')}
-            </div>
+                  </div>
+                  ${isOpen ? `
+                    <div class="space-y-2 mt-3 pt-3 border-t border-purple-50">
+                      ${fTxns.length ? fTxns.map(t => {
+                        const dt = new Date(t.time).toLocaleString('en-IN', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+                        return `
+                          <div class="tx-row-card">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                              <div class="tx-ico ${t.income ? 'in' : 'out'}">${t.income ? '↑' : '↓'}</div>
+                              <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-900 truncate">${esc(t.note || (t.income ? 'Credit' : 'Expense'))}</div>
+                                <div class="text-[11px] text-slate-500">${dt}</div>
+                              </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                              <span class="text-xs font-extrabold ${t.income ? 'text-emerald-600' : 'text-rose-600'} ${state.privacy ? 'privacy-blur' : ''}">${t.income ? '+' : '-'}${fmt(t.amount)}</span>
+                              <button class="text-xs px-1 text-slate-400 hover:text-purple-600" data-edittx="${t.id}" title="Edit">✏️</button>
+                              <button class="text-xs px-1 text-slate-400 hover:text-rose-600" data-deltx="${t.id}" title="Delete">🗑️</button>
+                            </div>
+                          </div>`;
+                      }).join('') : '<div class="text-xs text-slate-400 text-center py-2">No transactions yet.</div>'}
+                    </div>` : ''}
+                </div>`;
+            }).join('') : '<div class="card text-xs text-slate-400 text-center py-6">No flows yet. Speak or type "credit salary 5000" above!</div>'}
           </div>`;
       }
 
@@ -886,6 +1461,9 @@
 
       $('quickCmdBtn').onclick = () => { runCommand($('quickCmd').value); $('quickCmd').value = ''; };
       $('quickCmd').onkeydown = e => { if (e.key === 'Enter') { runCommand($('quickCmd').value); $('quickCmd').value = ''; } };
+      $('phone').querySelectorAll('[data-qchip]').forEach(el => {
+        el.onclick = () => runCommand(el.dataset.qchip);
+      });
       $('micBtn').onclick = startVoice;
 
       $('phone').querySelectorAll('[data-tab]').forEach(el => {
@@ -903,6 +1481,7 @@
           el.onclick = () => {
             if (a === 'daily9pm') openDaily9PMSummary(false);
             if (a === 'shareMenu') promptShareMenu();
+            if (a === 'resetMenu') promptResetMenu();
             if (a === 'pinSetup') promptPinSetup();
             if (a === 'toggleSpeak') { state.speakOn = !state.speakOn; save(); render(); toast(state.speakOn ? 'Voice feedback ON' : 'Voice feedback OFF'); }
             if (a === 'togglePrivacy') { state.privacy = !state.privacy; save(); render(); }
@@ -921,7 +1500,16 @@
       $('phone').querySelectorAll('[data-paybill]').forEach(el => el.onclick = () => payBill(el.dataset.paybill));
       $('phone').querySelectorAll('[data-editbill]').forEach(el => el.onclick = () => editBill(el.dataset.editbill));
       $('phone').querySelectorAll('[data-delbill]').forEach(el => el.onclick = () => {
-        state.bills = state.bills.filter(b => b.id !== el.dataset.delbill); save(); render();
+        const id = el.dataset.delbill;
+        const idx = state.bills.findIndex(b => b.id === id);
+        if (idx < 0) return;
+        const removed = state.bills[idx];
+        state.bills.splice(idx, 1);
+        save(); render();
+        toast('Bill deleted', () => {
+          state.bills.splice(idx, 0, removed);
+          save(); render(); toast('Bill restored!');
+        });
       });
 
       if ($('addGtBtn')) $('addGtBtn').onclick = () => {
@@ -936,12 +1524,47 @@
         const g = state.givenTaken.find(x => x.id === el.dataset.toggt);
         if (g) { g.taken = !g.taken; save(); render(); }
       });
+      $('phone').querySelectorAll('[data-editgt]').forEach(el => el.onclick = () => editGT(el.dataset.editgt));
       $('phone').querySelectorAll('[data-delgt]').forEach(el => el.onclick = () => {
-        state.givenTaken = state.givenTaken.filter(g => g.id !== el.dataset.delgt); save(); render();
+        const id = el.dataset.delgt;
+        const idx = state.givenTaken.findIndex(g => g.id === id);
+        if (idx < 0) return;
+        const removed = state.givenTaken[idx];
+        state.givenTaken.splice(idx, 1);
+        save(); render();
+        toast('Entry deleted', () => {
+          state.givenTaken.splice(idx, 0, removed);
+          save(); render(); toast('Entry restored!');
+        });
       });
 
       if ($('expCsvBtn')) $('expCsvBtn').onclick = exportCSV;
       if ($('impCsvBtn')) $('impCsvBtn').onclick = () => $('csvInput').click();
+      if ($('expJsonBtn')) $('expJsonBtn').onclick = exportJSON;
+      if ($('impJsonBtn')) $('impJsonBtn').onclick = () => $('jsonInput').click();
+      if ($('flowSearchInp')) $('flowSearchInp').oninput = e => {
+        state.flowSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const inp = $('flowSearchInp');
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      };
+      if ($('flowSelectFilter')) $('flowSelectFilter').onchange = e => {
+        state.selectedFlowFilter = e.target.value;
+        save(); render();
+      };
+      $('phone').querySelectorAll('[data-fdate]').forEach(el => el.onclick = () => {
+        state.flowDateFilter = el.dataset.fdate; save(); render();
+      });
+      $('phone').querySelectorAll('[data-mflow]').forEach(el => el.onclick = () => manageFlow(el.dataset.mflow));
+      $('phone').querySelectorAll('[data-delflow]').forEach(el => el.onclick = () => deleteFlowConfirm(el.dataset.delflow));
+      $('phone').querySelectorAll('[data-edittx]').forEach(el => el.onclick = () => editTx(el.dataset.edittx));
+      $('phone').querySelectorAll('[data-deltx]').forEach(el => el.onclick = () => deleteTx(el.dataset.deltx));
+      $('phone').querySelectorAll('[data-togflow]').forEach(el => el.onclick = () => {
+        const fid = el.dataset.togflow;
+        state.expandedFlows[fid] = !state.expandedFlows[fid];
+        save(); render();
+      });
     }
 
     setInterval(() => {
