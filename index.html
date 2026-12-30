@@ -93,21 +93,10 @@
       summaryTime: '21:00',
       defaultWaPhone: '',
       defaultEmail: '',
-      flows: [
-        { id: 'f1', name: 'Salary', color: 0 },
-        { id: 'f2', name: 'Home', color: 2 }
-      ],
-      txns: [
-        { id: 't1', flowId: 'f1', income: true, amount: 50000, note: 'Monthly salary', time: Date.now() - 86400000 * 2 },
-        { id: 't2', flowId: 'f2', income: false, amount: 450, note: 'Groceries', time: Date.now() - 86400000 }
-      ],
-      bills: [
-        { id: 'b1', name: 'Child', amount: 2000, freq: 'weekly', paidKey: '', paidDate: '' },
-        { id: 'b2', name: 'Rent', amount: 8500, freq: 'monthly', paidKey: '', paidDate: '' }
-      ],
-      givenTaken: [
-        { id: 'g1', name: 'Arun', amount: 500, reason: 'Hand loan', date: new Date().toLocaleString(), taken: false }
-      ]
+      flows: [],
+      txns: [],
+      bills: [],
+      givenTaken: []
     });
 
     function loadState() {
